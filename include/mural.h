@@ -79,7 +79,7 @@ struct NO** mural_vergonha(ArvAVL* raiz, int* total_out) { //exatamente a mesma 
     return vetor;
 }
 
-// A exibicao aproveita os vetores de Diego e libera somente esses vetores.
+// exibição de Felipe para a integração da main
 void exibir_murais(ArvAVL* raiz) {
     if (estah_vaziaABB(raiz)) {
         printf("\nCaderneta vazia: nenhum jogador para exibir nos murais.\n");
