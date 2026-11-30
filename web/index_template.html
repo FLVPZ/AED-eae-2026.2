@@ -55,6 +55,7 @@ __CSS__
 <div id="tela-cadastro" class="tela-cadastro escondido">
   <h2>Quem senta na mesa?</h2>
   <p class="explicacao">Jogadores 1 e 3 formam a Dupla 1; jogadores 2 e 4 formam a Dupla 2. Sentem-se alternados, como numa mesa de bar de verdade.</p>
+  <p id="aviso-nova-partida" class="aviso-carregar escondido">Ao abrir uma nova mesa, ela substitui a partida salva para carregar. As estatísticas anteriores continuam no mural.</p>
   <form id="form-cadastro">
     <div class="campo-dupla">
       <span class="rotulo-dupla d1">Dupla 1</span>
@@ -192,6 +193,18 @@ __CSS__
   </div>
 </div>
 
+<div class="sobreposicao escondido" id="modal-sair">
+  <div class="cartao-overlay" role="dialog" aria-modal="true" aria-labelledby="sair-titulo">
+    <h2 id="sair-titulo">Sair da partida?</h2>
+    <p id="sair-texto">O jogo foi salvo automaticamente. Você pode continuar desta rodada pelo menu.</p>
+    <p id="sair-aviso" role="status"></p>
+    <div class="botoes-sair">
+      <button class="botao secundario" id="sair-confirmar" type="button">Voltar ao menu</button>
+      <button class="botao secundario" id="sair-cancelar" type="button">Voltar à mesa</button>
+    </div>
+  </div>
+</div>
+
 <!-- ======================= MODAL: VAR ======================= -->
 <div class="sobreposicao escondido" id="modal-var">
   <div class="modal-caixa">
@@ -238,6 +251,8 @@ __CSS__
 <div class="abertura" id="abertura">
   <p style="margin:0;color:#fff;text-shadow:0 2px 4px #000;font-weight:700;">Quatro jogadores, duas duplas, uma mesa de boteco.</p>
   <button class="botao-grande" id="ab-jogar" type="button">▶ Jogar</button>
+  <button class="botao-menu escondido" id="ab-carregar" type="button">📂 Carregar partida</button>
+  <p id="ab-carregar-aviso" class="aviso-carregar escondido" role="status"></p>
   <button class="botao-menu" id="ab-ajuda" type="button">📖 Como jogar</button>
   <button class="botao-menu" data-abre="modal-forca" type="button">🃏 Força das cartas</button>
   <button class="botao-menu" data-abre="modal-ranking" type="button">🏆 Mural de ranking</button>

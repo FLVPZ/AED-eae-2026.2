@@ -570,6 +570,12 @@ int motor_confirmar_pronto(void) {
     return 1;
 }
 
+/* Ao carregar uma partida no dispositivo compartilhado, exija nova confirmacao. */
+__attribute__((export_name("motor_ocultar_maos")))
+void motor_ocultar_maos(void) {
+    M.visivel = 0;
+}
+
 __attribute__((export_name("motor_continuar")))
 int motor_continuar(void) {
     if (M.etapa == FASE_MAO) { nova_mao(); return 1; }

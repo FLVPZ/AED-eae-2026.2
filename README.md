@@ -17,7 +17,7 @@ Jogadores 1 e 3 são parceiros; jogadores 2 e 4 formam a outra dupla. O **Chat d
 
 ## Dados e estatísticas
 
-- **Navegador:** **Última partida** guarda o placar, a caderneta, o VAR e os sinais, mesmo se você sair antes de terminar. O **Mural de ranking** acumula os contadores por jogador; uma partida interrompida não dá vitória nem conta como concluída. Os dados ficam neste navegador, se ele permitir armazenamento local. A partida não é retomada ao reabrir.
+- **Navegador:** o jogo salva automaticamente após cada ação. No menu, escolha **Carregar partida** para continuar da mesma rodada e jogada, ou **Jogar** para começar outra. Há um único save: abrir uma nova mesa substitui o anterior. **Última partida** mostra placar, caderneta, VAR e sinais; o **Mural de ranking** acumula os contadores por jogador. Partidas interrompidas não somam vitórias nem partidas concluídas. Os dados persistem no mesmo navegador se ele permitir armazenamento local.
 - **Terminal:** `caderneta.txt` guarda os contadores por jogador; `historico.txt` registra participantes, negociações, rodadas e resultados. Pedidos e respostas são salvos na hora; resultados, ao fim da mão.
 - **Taxa de fuga:** `corridos / recebidos × 100`. Sem pedidos recebidos, a interface informa essa condição.
 

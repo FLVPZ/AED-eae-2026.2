@@ -472,3 +472,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .modal-dados { max-width: 760px; }
 .rolagem-tabela { overflow-x: auto; }
 .botoes-ultima { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+#modal-sair { z-index: 75; }
+.botoes-sair { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#sair-aviso:empty { display: none; }
+.aviso-carregar { margin: 0; padding: 8px; border-radius: 8px; color: var(--tinta); background: var(--creme); }

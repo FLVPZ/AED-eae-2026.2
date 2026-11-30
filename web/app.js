@@ -152,6 +152,7 @@
   const popoverSinal = document.getElementById("popover-sinal");
   const modalChat = document.getElementById("modal-chat");
   let sinais = [];
+  let partidaAtiva = null;
   const botaoVar = document.getElementById("botao-var");
   const botaoStats = document.getElementById("botao-stats");
   const botaoAjuda = document.getElementById("botao-ajuda");
@@ -370,27 +371,49 @@
   // ---------------------------------------------------------------------
   // Acoes do jogador (cada uma chama o motor e depois re-renderiza)
   // ---------------------------------------------------------------------
+  function executarAcao(tipo, valor) {
+    switch (tipo) {
+      case "confirmar": return wasmExports.motor_confirmar_pronto();
+      case "jogar": return Number.isInteger(valor) && wasmExports.motor_jogar_carta(valor);
+      case "pedir": return wasmExports.motor_pedir_aumento();
+      case "responder": return Number.isInteger(valor) && wasmExports.motor_responder(valor);
+      case "continuar": return wasmExports.motor_continuar();
+      case "sinal": {
+        const estado = obterEstado();
+        if (!Number.isInteger(valor) || !wasmExports.motor_enviar_sinal(valor)) return false;
+        sinais.push({ mao: estado.mao, rodada: estado.rodada, texto: obterEstado().aviso });
+        return true;
+      }
+      default: return false;
+    }
+  }
+
+  function registrarAcao(tipo, valor) {
+    if (!executarAcao(tipo, valor)) return false;
+    partidaAtiva.acoes.push(valor === undefined ? [tipo] : [tipo, valor]);
+    return true;
+  }
+
   function jogarCarta(indice) {
-    if (wasmExports.motor_jogar_carta(indice)) renderizar();
+    if (registrarAcao("jogar", indice)) renderizar();
   }
 
   botaoConfirmarPronto.addEventListener("click", () => {
-    wasmExports.motor_confirmar_pronto();
-    renderizar();
+    if (registrarAcao("confirmar")) renderizar();
   });
 
   botaoTruco.addEventListener("click", () => {
-    if (wasmExports.motor_pedir_aumento()) renderizar();
+    if (registrarAcao("pedir")) renderizar();
   });
 
-  botaoAceitar.addEventListener("click", () => { wasmExports.motor_responder(0); renderizar(); });
+  botaoAceitar.addEventListener("click", () => { if (registrarAcao("responder", 0)) renderizar(); });
   botaoCorrer.addEventListener("click", () => {
     const n = obterEstado().negociacao;
-    wasmExports.motor_responder(1);
+    if (!registrarAcao("responder", 1)) return;
     if (n) gritar(n.respondente + " correu!", "🏃💨 fugiu do " + n.nome_pedido.toLowerCase(), "corre", true);
     renderizar();
   });
-  botaoAumentar.addEventListener("click", () => { wasmExports.motor_responder(2); renderizar(); });
+  botaoAumentar.addEventListener("click", () => { if (registrarAcao("responder", 2)) renderizar(); });
 
   botaoSinal.addEventListener("click", () => {
     popoverSinal.classList.toggle("escondido");
@@ -398,12 +421,9 @@
   popoverSinal.querySelectorAll("[data-gesto]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const gesto = parseInt(btn.dataset.gesto, 10);
-      const estado = obterEstado();
-      if (wasmExports.motor_enviar_sinal(gesto)) {
-        sinais.push({ mao: estado.mao, rodada: estado.rodada, texto: obterEstado().aviso });
-      }
+      const enviou = registrarAcao("sinal", gesto);
       popoverSinal.classList.add("escondido");
-      renderizar();
+      if (enviou) renderizar();
     });
   });
 
@@ -427,8 +447,7 @@
   document.getElementById("botao-chat").addEventListener("click", () => abrirChat(sinais));
 
   botaoContinuar.addEventListener("click", () => {
-    wasmExports.motor_continuar();
-    renderizar();
+    if (registrarAcao("continuar")) renderizar();
   });
 
   botaoVar.addEventListener("click", () => {
@@ -521,14 +540,31 @@
     telaCadastro.classList.remove("escondido");
     formCadastro.reset();
     erroCadastro.textContent = "";
+    atualizarMenuSave();
   }
+  const modalSair = document.getElementById("modal-sair");
+  const sairConfirmar = document.getElementById("sair-confirmar");
+  let botaoDeSaida = null;
   function sairDaPartida() {
-    if (confirm("Sair da partida? O placar, o VAR e os dados registrados até aqui serão guardados.")) {
-      salvarPartida(obterEstado());
-      wasmExports.motor_reiniciar();
-      irParaCadastro(true);
-    }
+    botaoDeSaida = document.activeElement;
+    document.getElementById("sair-aviso").textContent = armazenamentoDisponivel ? "" :
+      "O navegador bloqueou o armazenamento. O registro só fica disponível até fechar ou recarregar esta aba.";
+    document.getElementById("sair-texto").textContent = armazenamentoDisponivel
+      ? "O jogo foi salvo automaticamente. Você pode continuar desta rodada pelo menu."
+      : "Você ainda pode voltar ao menu e carregar a partida nesta aba.";
+    modalSair.classList.remove("escondido");
+    sairConfirmar.focus();
   }
+  document.getElementById("sair-cancelar").addEventListener("click", () => {
+    modalSair.classList.add("escondido");
+    botaoDeSaida?.focus();
+  });
+  sairConfirmar.addEventListener("click", () => {
+    modalSair.classList.add("escondido");
+    wasmExports.motor_reiniciar();
+    partidaAtiva = null;
+    irParaCadastro(true);
+  });
   botaoNovoJogo.addEventListener("click", sairDaPartida);
   document.querySelectorAll("[data-sair]").forEach((b) => b.addEventListener("click", sairDaPartida));
   botaoJogarNovamente.addEventListener("click", () => {
@@ -550,9 +586,8 @@
       erroCadastro.textContent = "Um dos nomes ficou muito longo. Use um nome mais curto.";
       return;
     }
-    for (let i = 0; i < 4; i++) escreverNomeNoScratch(i, nomes[i]);
-    wasmExports.motor_definir_semente(Date.now() & 0x7fffffff);
-    const ok = wasmExports.motor_iniciar();
+    const semente = Date.now() & 0x7fffffff;
+    const ok = iniciarMotor(nomes, semente);
     if (!ok) {
       const estado = obterEstado();
       erroCadastro.textContent = estado.aviso || "Não foi possível iniciar a partida.";
@@ -560,11 +595,22 @@
     }
     arquivarUltimaNoRanking();
     sinais = [];
+    partidaAtiva = { nomes, semente, acoes: [] };
     salvarPartida(obterEstado());
+    abrirMesa(true);
+  });
+
+  function iniciarMotor(nomes, semente) {
+    nomes.forEach((nome, i) => escreverNomeNoScratch(i, nome));
+    wasmExports.motor_definir_semente(semente);
+    return wasmExports.motor_iniciar();
+  }
+
+  function abrirMesa(animar) {
+    document.body.classList.remove("abertura-ativa");
     telaCadastro.classList.add("escondido");
     telaFim.classList.add("escondido");
-    document.body.classList.add("mergulho"); // a camera "desce" ate a mesa
-    setTimeout(() => {
+    const mostrar = () => {
       document.body.classList.remove("mergulho");
       document.body.classList.add("em-jogo");
       telaJogo.classList.remove("escondido");
@@ -573,8 +619,12 @@
       ultimaMao = -1;
       elCartasMesa.innerHTML = buildSlots();
       renderizar();
-    }, 650);
-  });
+    };
+    if (animar) {
+      document.body.classList.add("mergulho");
+      setTimeout(mostrar, 650);
+    } else mostrar();
+  }
 
   // ---------------------------------------------------------------------
   // Boot
@@ -817,6 +867,8 @@
   // entra no acumulado ao iniciar outra, para nunca contar duas vezes.
   // ---------------------------------------------------------------------
   const CHAVE_DADOS = "trucoBarDoPatoDados";
+  // Alterar a versão se o embaralhamento ou o formato das ações mudar.
+  const VERSAO_SAVE = 1;
   const CAMPOS_RANKING = ["partidas", "vitorias", "maos_ganhas", "pedidos", "recebidos", "corridos"];
   let armazenamentoDisponivel = true;
 
@@ -844,6 +896,14 @@
     }
   }
 
+  function pontoDaMesa(e) {
+    return JSON.stringify([
+      e.fase, e.mao, e.rodada, e.placar1, e.placar2, e.valor_mao, e.vira, e.mesa,
+      e.jogadores.map((j) => [j.nome, j.vez, j.cartas_na_mao]),
+      e.negociacao && [e.negociacao.valor_pedido, e.negociacao.pediu, e.negociacao.respondente],
+    ]);
+  }
+
   function salvarPartida(estado) {
     if (!estado.mao) return;
     dadosBar.ultima = {
@@ -857,9 +917,50 @@
       })),
       var: obterVar(), sinais: sinais.slice(),
       aviso: estado.aviso,
+      // A semente e as ações reconstituem as mãos, a fila e o VAR pelo próprio motor.
+      retomada: !estado.fim && partidaAtiva ? {
+        versao: VERSAO_SAVE, ...partidaAtiva, ponto: pontoDaMesa(estado),
+      } : null,
     };
     gravarDados();
   }
+
+  const botaoCarregar = document.getElementById("ab-carregar");
+  const avisoCarregar = document.getElementById("ab-carregar-aviso");
+  function atualizarMenuSave() {
+    const ultima = dadosBar.ultima;
+    const temSave = !!ultima?.retomada;
+    botaoCarregar.classList.toggle("escondido", !temSave);
+    document.getElementById("aviso-nova-partida").classList.toggle("escondido", !temSave);
+    if (temSave) botaoCarregar.textContent = `📂 Carregar partida · Mão ${ultima.mao}, rodada ${ultima.rodada}`;
+    avisoCarregar.classList.add("escondido");
+  }
+
+  botaoCarregar.addEventListener("click", () => {
+    const save = dadosBar.ultima?.retomada;
+    if (!wasmExports || !save) return;
+    try {
+      if (save.versao !== VERSAO_SAVE || !Number.isInteger(save.semente) ||
+          !Array.isArray(save.nomes) || save.nomes.length !== 4 ||
+          !save.nomes.every((n) => typeof n === "string" && new TextEncoder().encode(n).length < NOME_MAX) ||
+          !Array.isArray(save.acoes)) throw new Error("Formato de save incompatível.");
+      wasmExports.motor_reiniciar();
+      if (!iniciarMotor(save.nomes, save.semente)) throw new Error("Não foi possível restaurar os jogadores.");
+      sinais = [];
+      for (const acao of save.acoes) {
+        if (!Array.isArray(acao) || !executarAcao(...acao)) throw new Error("Jogada incompatível com o save.");
+      }
+      if (pontoDaMesa(obterEstado()) !== save.ponto) throw new Error("O estado salvo não corresponde à mesa.");
+      wasmExports.motor_ocultar_maos();
+    } catch (_) {
+      wasmExports.motor_reiniciar();
+      avisoCarregar.textContent = "Não foi possível carregar a partida. Você pode consultar os dados em Última partida.";
+      avisoCarregar.classList.remove("escondido");
+      return;
+    }
+    partidaAtiva = { nomes: save.nomes, semente: save.semente, acoes: save.acoes.slice() };
+    abrirMesa(false);
+  });
 
   function rankingComUltima() {
     const porNome = new Map();
@@ -895,7 +996,8 @@
       resumo.textContent = "Nenhuma partida registrada.";
       return;
     }
-    const status = jogo.duplaVencedora ? "Concluída · Dupla " + jogo.duplaVencedora + " venceu" : "Interrompida";
+    const status = jogo.duplaVencedora ? "Concluída · Dupla " + jogo.duplaVencedora + " venceu" :
+      jogo.retomada ? "Pausada · disponível para carregar no menu" : "Interrompida";
     resumo.innerHTML = `<p><b>${status}</b> · Mão ${jogo.mao}, rodada ${jogo.rodada}</p>
       <p>${escaparHtml(jogo.duplas[0])}: <b>${jogo.placar[0]}</b> × <b>${jogo.placar[1]}</b> (${escaparHtml(jogo.duplas[1])})</p>
       <p>${escaparHtml(jogo.aviso || "")}</p>` +
@@ -1079,6 +1181,7 @@
     .then(() => {
       document.getElementById("carregando").classList.add("escondido");
       telaCadastro.classList.remove("escondido");
+      atualizarMenuSave();
     })
     .catch((erro) => {
       document.getElementById("carregando").textContent =
