@@ -15,6 +15,24 @@ A interface de navegador utiliza o código C compilado para WebAssembly. A vers�
 
 Jogadores 1 e 3 são parceiros; jogadores 2 e 4 formam a outra dupla. O **Chat de sinais** mostra os sinais enviados na mesa. Quando alguém pede truco, somente a próxima pessoa da mesa pode consultar a própria mão antes de decidir. A mesa fica visível até clicar em **Continuar**.
 
+## Trilha personalizada
+
+Em **Configurações → Trilha personalizada**, selecione os MP3 juntos. O jogo
+reconhece os prefixos abaixo seguidos de um número, como `menu_1.mp3` e
+`menu_2.mp3`. As faixas tocam na ordem numérica e mudam com a situação da mesa.
+
+| Prefixo | Quando toca |
+| --- | --- |
+| `menu` | No menu e na configuração de uma partida. |
+| `partida` | Durante a partida, com a mão valendo 1 ponto. |
+| `pediramtruco` | Enquanto um pedido de truco, seis ou doze aguarda resposta. |
+| `trucode3`, `trucode6`, `trucode12` | Enquanto a mão vale 3, 6 ou 12 pontos após o aceite. |
+| `fimdejogo` | Na tela de vitória. |
+
+O volume inicial é baixo. O navegador pode esperar o primeiro clique ou toque
+para liberar o som. Na versão com seleção manual, escolha os arquivos novamente
+ao reabrir o jogo.
+
 ## Dados e estatísticas
 
 - **Navegador:** o jogo salva automaticamente após cada ação. No menu, escolha **Continuar jogo** para continuar da mesma rodada e jogada, ou **Novo jogo** para começar outra. Há um único save: abrir uma nova mesa substitui o anterior. Em **Murais**, **Última partida** mostra placar, caderneta, VAR e sinais; o **Mural de ranking** acumula os contadores por jogador. Partidas interrompidas não somam vitórias nem partidas concluídas. Os dados persistem no mesmo navegador se ele permitir armazenamento local.

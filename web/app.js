@@ -351,6 +351,7 @@
     }
 
     salvarPartida(estado);
+    mudarTrilha(trilhaDaMesa(estado));
     efeitos(estado);
     return estado;
   }
@@ -573,6 +574,7 @@
   document.getElementById("ajuda-fechar").addEventListener("click", () => modalAjuda.classList.add("escondido"));
 
   function irParaCadastro(menu = false) {
+    mudarTrilha("menu");
     document.body.classList.remove("em-jogo");
     document.body.classList.toggle("abertura-ativa", menu);
     efMao = -1; efPedido = ""; efPlacar = 0; efFim = false;
@@ -1190,41 +1192,142 @@
     const c = ctxSom;
     while (musProx < c.currentTime + .15) { agendar(c, musPasso, musProx); musProx += PASSO; musPasso = (musPasso + 1) % 256; }
   }
-  function ligarMusica() {
-    if (musNivel === 2 || document.hidden) return;
+  function ligarMusicaSintetizada() {
+    if (musNivel === 2 || document.hidden || playerTrilha.hasAttribute("src")) return;
     const c = ctxMus(); if (!c) return;
     if (c.state !== "running") {
-      c.resume().then(() => { if (c.state === "running") ligarMusica(); }).catch(() => {});
+      c.resume().then(() => { if (c.state === "running") ligarMusicaSintetizada(); }).catch(() => {});
       return;
     }
     if (musTimer) return;
+    mus.gain.value = NIVEIS[musNivel][1];
     musProx = c.currentTime + .08;
     musTimer = setInterval(tique, 40);
   }
   function pararMusica() { clearInterval(musTimer); musTimer = null; }
   function abaixarMusica() {
-    if (!mus || musNivel === 2) return;
+    if (!mus || musNivel === 2 || playerTrilha.hasAttribute("src") || vitoriaTerminou) return;
     const T = ctxSom.currentTime, v = NIVEIS[musNivel][1];
     mus.gain.cancelScheduledValues(T); mus.gain.setTargetAtTime(v * .25, T, .05); mus.gain.setTargetAtTime(v, T + 1.6, .4);
   }
-  function rotulosMusica() {
-    document.getElementById("botao-musica").textContent = "Música " + NIVEIS[musNivel][2];
+  // Uma playlist por momento da mesa. Aproveita as músicas locais sem conexão.
+  const GRUPOS_TRILHA = /^(menu|partida|pediramtruco|trucode3|trucode6|trucode12|fimdejogo)_([1-9]\d*)\.mp3$/i;
+  const playerTrilha = new Audio();
+  playerTrilha.preload = "none";
+  const playlists = new Map();
+  const proximaFaixa = new Map();
+  let grupoTrilha = "menu";
+  let arquivosSelecionados = [];
+  let vitoriaTerminou = false;
+
+  function trilhaDaMesa(estado) {
+    if (estado.fase === "fim_partida") return "fimdejogo";
+    if (estado.fase === "negociacao") return "pediramtruco";
+    if ([3, 6, 12].includes(estado.valor_mao) && estado.fase !== "mao_concluida") {
+      return "trucode" + estado.valor_mao;
+    }
+    return "partida";
   }
-  function ciclarMusica() {
-    musNivel = (musNivel + 1) % 3;
-    if (musNivel === 2) pararMusica();
-    else ligarMusica();
+
+  function atualizarVolume() {
+    const volume = NIVEIS[musNivel][1];
+    playerTrilha.volume = volume;
     if (mus) {
       mus.gain.cancelScheduledValues(ctxSom.currentTime);
-      mus.gain.setTargetAtTime(NIVEIS[musNivel][1], ctxSom.currentTime, .05);
+      mus.gain.setTargetAtTime(playerTrilha.hasAttribute("src") ? 0 : volume, ctxSom.currentTime, .05);
     }
-    rotulosMusica();
+    if (volume === 0 || document.hidden) {
+      playerTrilha.pause();
+      pararMusica();
+    } else if (playerTrilha.hasAttribute("src")) {
+      if (playerTrilha.paused) playerTrilha.play().catch(() => {});
+    } else if (!vitoriaTerminou) ligarMusicaSintetizada();
   }
-  document.getElementById("botao-musica").addEventListener("click", ciclarMusica);
-  document.addEventListener("click", ligarMusica, true);
-  document.addEventListener("keydown", ligarMusica, true);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) pararMusica(); else ligarMusica(); });
-  ligarMusica();
+
+  function carregarFaixa() {
+    const faixas = playlists.get(grupoTrilha) || playlists.get(grupoTrilha === "menu" ? "menu" : "partida");
+    if (faixas?.length) {
+      const faixa = proximaFaixa.get(faixas) || 0;
+      proximaFaixa.set(faixas, (faixa + 1) % faixas.length);
+      pararMusica();
+      playerTrilha.src = faixas[faixa].url;
+    } else {
+      playerTrilha.removeAttribute("src");
+      playerTrilha.load();
+    }
+    atualizarVolume();
+  }
+
+  function mudarTrilha(grupo) {
+    if (grupo === grupoTrilha) return;
+    grupoTrilha = grupo;
+    vitoriaTerminou = false;
+    carregarFaixa();
+  }
+
+  function configurarTrilhas(arquivos) {
+    playlists.clear();
+    proximaFaixa.clear();
+    for (const { nome, url } of arquivos) {
+      const correspondencia = GRUPOS_TRILHA.exec(nome);
+      if (!correspondencia) continue;
+      const grupo = correspondencia[1].toLowerCase();
+      if (!playlists.has(grupo)) playlists.set(grupo, []);
+      playlists.get(grupo).push({ url, ordem: Number(correspondencia[2]) });
+    }
+    for (const faixas of playlists.values()) faixas.sort((a, b) => a.ordem - b.ordem);
+    vitoriaTerminou = false;
+    carregarFaixa();
+  }
+
+  playerTrilha.addEventListener("ended", () => {
+    if (grupoTrilha !== "fimdejogo") carregarFaixa();
+    else {
+      vitoriaTerminou = true;
+      playerTrilha.removeAttribute("src");
+      playerTrilha.load();
+    }
+  });
+  playerTrilha.addEventListener("error", () => {
+    if (!playerTrilha.hasAttribute("src")) return;
+    playerTrilha.removeAttribute("src");
+    playerTrilha.load();
+    atualizarVolume();
+  });
+  const seletorTrilha = document.getElementById("trilha-mp3");
+  const statusTrilha = document.getElementById("trilha-status");
+  seletorTrilha.addEventListener("change", () => {
+    const mp3s = Array.from(seletorTrilha.files).filter((arquivo) => GRUPOS_TRILHA.test(arquivo.name));
+    if (!mp3s.length) {
+      statusTrilha.textContent = "Escolha MP3 com nomes como menu_1.mp3 ou partida_1.mp3.";
+      return;
+    }
+    const anteriores = arquivosSelecionados;
+    arquivosSelecionados = mp3s.map((arquivo) => ({
+      nome: arquivo.name, url: URL.createObjectURL(arquivo),
+    }));
+    configurarTrilhas(arquivosSelecionados);
+    anteriores.forEach(({ url }) => URL.revokeObjectURL(url));
+    statusTrilha.textContent = `${mp3s.length} faixa(s) carregada(s).`;
+  });
+
+  const botaoMusica = document.getElementById("botao-musica");
+  function rotulosMusica() {
+    botaoMusica.textContent = "Música " + NIVEIS[musNivel][2];
+  }
+  botaoMusica.addEventListener("click", () => {
+    musNivel = (musNivel + 1) % NIVEIS.length;
+    atualizarVolume();
+    rotulosMusica();
+  });
+  const retomarMusica = () => {
+    if (playerTrilha.paused) atualizarVolume();
+  };
+  document.addEventListener("click", retomarMusica, true);
+  document.addEventListener("keydown", retomarMusica, true);
+  document.addEventListener("visibilitychange", atualizarVolume);
+  const trilhaLocal = document.getElementById("trilha-local");
+  configurarTrilhas(trilhaLocal ? JSON.parse(trilhaLocal.textContent) : []);
   rotulosMusica();
 
   // Parallax da cena do bar e nomes ao vivo nas placas dos personagens

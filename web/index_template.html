@@ -240,7 +240,11 @@ __CSS__
 </div>
 
 <div class="sobreposicao escondido" id="modal-perfil"><div class="modal-caixa"><h2 id="perfil-titulo">Personagem</h2><div id="perfil-preview"></div><div id="perfil-opcoes"></div><button class="botao-grande" id="perfil-ok" type="button">Pronto</button></div></div>
-<div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><h3>Som</h3><div class="grp"><button class="opt" id="botao-som">Efeitos ligados</button><button class="opt" id="botao-musica">Música</button></div><div id="estilo-opcoes"></div><button class="opt" data-abre="modal-creditos">Créditos</button><button class="botao-grande" id="estilo-ok">Pronto</button></div></div>
+<div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><h3>Som</h3><div class="grp"><button class="opt" id="botao-som">Efeitos ligados</button><button class="opt" id="botao-musica">Música</button></div><div class="grp">
+  <label for="trilha-mp3">Trilha personalizada</label>
+  <input id="trilha-mp3" type="file" accept=".mp3,audio/mpeg" multiple>
+  <p id="trilha-status" role="status"></p>
+</div><div id="estilo-opcoes"></div><button class="opt" data-abre="modal-creditos">Créditos</button><button class="botao-grande" id="estilo-ok">Pronto</button></div></div>
 <nav class="abertura" id="abertura" aria-label="Menu inicial">
   <button class="botao-grande" id="ab-jogar">Novo jogo</button>
   <button class="botao-menu" id="ab-carregar" disabled>Continuar jogo</button>
@@ -258,10 +262,11 @@ __CSS__
 </div></div>
 <div class="sobreposicao escondido" id="modal-ranking"><div class="modal-caixa modal-dados"><h2>Mural de ranking</h2><div id="ranking-corpo"></div><button class="botao secundario" id="ranking-limpar" type="button" style="margin-top:10px">Limpar ranking</button><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
 <div class="sobreposicao escondido" id="modal-ultima"><div class="modal-caixa modal-dados"><h2>Última partida</h2><div id="ultima-resumo"></div><div id="ultima-stats"></div><div class="botoes-ultima"><button class="botao secundario" id="ultima-var" type="button">Ver VAR</button><button class="botao secundario" id="ultima-chat" type="button">Ver sinais</button></div><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
-<div class="sobreposicao escondido" id="modal-creditos"><div class="modal-caixa"><h2>Créditos</h2><p><b>Truco Patolista</b></p><p>Regras e lógica do jogo: equipe do projeto, em C (pilha, fila, lista e árvore AVL), compilado para WebAssembly.</p><p>Interface e estilo visual: feitos com IA, sem alterar o código do jogo.</p><p>Música de fundo: composição original, sintetizada no próprio navegador.</p><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
+<div class="sobreposicao escondido" id="modal-creditos"><div class="modal-caixa"><h2>Créditos</h2><p><b>Truco Patolista</b></p><p>Regras e lógica do jogo: equipe do projeto, em C (pilha, fila, lista e árvore AVL), compilado para WebAssembly.</p><p>Interface e estilo visual: feitos com IA, sem alterar o código do jogo.</p><p>Trilha padrão sintetizada no próprio navegador. É possível carregar faixas locais em Configurações.</p><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
 <div class="grito escondido" id="grito"><b></b><i></i></div>
 <canvas id="confete" class="escondido"></canvas>
 
+<!-- Trilha local -->
 <script id="motor-wasm-base64" type="application/octet-stream">__WASM_BASE64__</script>
 <script>
 __JS__
