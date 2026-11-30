@@ -2,6 +2,7 @@
 #define RODA_H
 
 #include "fila.h"
+#include <string.h>
 
 // a roda é a fila da mesa: quem está na frente joga agora
 void passar_mao(tp_fila* f) {
@@ -25,6 +26,16 @@ int jogador_da_dupla(tp_fila f, int dupla, tp_jogador* j_out) {
             *j_out = j;
             return 1;
         }
+    }
+    return 0;
+}
+
+// Quem está imediatamente depois do solicitante, inclusive na volta da mesa.
+int proximo_ao_solicitante(tp_fila f, const char *nome, tp_jogador *saida) {
+    tp_jogador j;
+    for (int i = 0; i < 4 && removeFila(&f, &j); i++) {
+        insereFila(&f, j);
+        if (strcmp(j.nome, nome) == 0) return removeFila(&f, saida);
     }
     return 0;
 }

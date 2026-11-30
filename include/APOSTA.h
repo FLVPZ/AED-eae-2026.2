@@ -121,7 +121,7 @@ int negociar_truco(tp_fila mesa, tp_aposta *a, tp_jogador j,
         int dupla_resp = (a->dupla_pediu == 1) ? 2 : 1;
         int novo = proximo_valor(a->pedido);
         tp_jogador resp;
-        jogador_da_dupla(mesa, dupla_resp, &resp);
+        proximo_ao_solicitante(mesa, pediu_nome, &resp);
         if (pedido_registrado != a->pedido) {
             registrar_truco_recebido(caderneta, resp.nome);
             pedido_registrado = a->pedido;

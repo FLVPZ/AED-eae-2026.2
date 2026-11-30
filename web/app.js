@@ -287,11 +287,11 @@
           ? estado.negociacao.respondente
           : (jogadorVez ? jogadorVez.nome : "");
       const neg = estado.negociacao;
-      overlayProntoNome.textContent = neg ? nomeDaDupla(estado, neg.respondente_dupla) : alvo;
+      overlayProntoNome.textContent = alvo;
       overlayProntoTexto.textContent = neg
-        ? `${neg.pediu} pediu ${neg.nome_pedido}. Entregue o dispositivo à dupla que vai responder.`
+        ? `${neg.pediu} pediu ${neg.nome_pedido}. Entregue o dispositivo a ${alvo} para responder.`
         : "Confira se o dispositivo está com a pessoa certa antes de revelar as cartas.";
-      botaoConfirmarPronto.textContent = neg ? "Somos a dupla — ver nossas cartas" : "Sou eu — revelar minha mão";
+      botaoConfirmarPronto.textContent = "Sou eu — revelar minha mão";
     }
 
     overlayNegociacao.classList.toggle(
@@ -306,7 +306,7 @@
         `${escaparHtml(neg.respondente)} (Dupla ${neg.respondente_dupla}), a mão passaria a valer <b>${neg.valor_pedido}</b> ponto(s).`;
       botaoAumentar.classList.toggle("escondido", !neg.pode_aumentar);
       if (neg.pode_aumentar) botaoAumentar.textContent = `Pedir ${neg.proximo_valor}`;
-      estado.jogadores.filter((j) => j.mao).forEach((j) => {
+      estado.jogadores.filter((j) => j.nome === neg.respondente && j.mao).forEach((j) => {
         const grupo = document.createElement("div");
         const nome = document.createElement("h3");
         nome.textContent = j.nome;
@@ -868,7 +868,7 @@
   // ---------------------------------------------------------------------
   const CHAVE_DADOS = "trucoBarDoPatoDados";
   // Alterar a versão se o embaralhamento ou o formato das ações mudar.
-  const VERSAO_SAVE = 1;
+  const VERSAO_SAVE = 2;
   const CAMPOS_RANKING = ["partidas", "vitorias", "maos_ganhas", "pedidos", "recebidos", "corridos"];
   let armazenamentoDisponivel = true;
 
@@ -940,25 +940,30 @@
     const save = dadosBar.ultima?.retomada;
     if (!wasmExports || !save) return;
     try {
-      if (save.versao !== VERSAO_SAVE || !Number.isInteger(save.semente) ||
+      if (![1, VERSAO_SAVE].includes(save.versao) || !Number.isInteger(save.semente) ||
           !Array.isArray(save.nomes) || save.nomes.length !== 4 ||
           !save.nomes.every((n) => typeof n === "string" && new TextEncoder().encode(n).length < NOME_MAX) ||
           !Array.isArray(save.acoes)) throw new Error("Formato de save incompatível.");
       wasmExports.motor_reiniciar();
       if (!iniciarMotor(save.nomes, save.semente)) throw new Error("Não foi possível restaurar os jogadores.");
       sinais = [];
-      for (const acao of save.acoes) {
+      const antigas = save.versao === 1 ? save.acoes.length : save.acoesLegadas || 0;
+      for (const [i, acao] of save.acoes.entries()) {
+        wasmExports.motor_replay_legado(i < antigas ? 1 : 0);
         if (!Array.isArray(acao) || !executarAcao(...acao)) throw new Error("Jogada incompatível com o save.");
       }
+      wasmExports.motor_replay_legado(0);
       if (pontoDaMesa(obterEstado()) !== save.ponto) throw new Error("O estado salvo não corresponde à mesa.");
       wasmExports.motor_ocultar_maos();
     } catch (_) {
+      wasmExports.motor_replay_legado(0);
       wasmExports.motor_reiniciar();
       avisoCarregar.textContent = "Não foi possível carregar a partida. Você pode consultar os dados em Última partida.";
       avisoCarregar.classList.remove("escondido");
       return;
     }
-    partidaAtiva = { nomes: save.nomes, semente: save.semente, acoes: save.acoes.slice() };
+    partidaAtiva = { nomes: save.nomes, semente: save.semente, acoes: save.acoes.slice(),
+      acoesLegadas: save.versao === 1 ? save.acoes.length : save.acoesLegadas || 0 };
     abrirMesa(false);
   });
 
