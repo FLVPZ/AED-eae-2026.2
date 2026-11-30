@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bar do Pato | Truco</title>
+<title>Truco Patolista</title>
 <style>
 /* Bar do Pato - Truco | boteco: azulejo, toalha xadrez, placa de esmalte, neon */
 :root {
@@ -484,6 +484,34 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 #sair-aviso:empty { display: none; }
 .aviso-carregar { margin: 0; padding: 8px; border-radius: 8px; color: var(--tinta); background: var(--creme); }
 
+.logo-bar { margin: 0; line-height: 1.25; }
+.abertura-ativa .abertura { margin-top: clamp(55px, 14vh, 160px); gap: 12px; }
+.abertura button:disabled { background: #dbd1bb; color: #625644; cursor: default; }
+.modal-caixa h3 { margin: 20px 0 6px; }
+#modal-ajuda p, #modal-ajuda li { line-height: 1.5; }
+.dados-menu { margin: 18px 0; }
+.dados-menu summary, #modal-ajuda summary { cursor: pointer; font-weight: bold; }
+.dados-menu button { margin-top: 8px; }
+.menu-partida { max-width: 340px; display: grid; gap: 12px; }
+.menu-partida .botao-grande { margin: 0; }
+.sair-menu { margin-top: 10px; color: #8e2e21; }
+.cartao-overlay [data-sair] { display: block; margin: 16px auto 0; }
+#aviso-nova-partida { font-size: .85rem; }
+.carta-jogavel { touch-action: none; user-select: none; cursor: grab; }
+.carta.carta-arrastada { position: fixed; z-index: 90; pointer-events: none; margin: 0; transform: translate(-50%, -65%) rotate(-7deg); opacity: .94; }
+.mesa-oval.destino-carta { outline: 5px solid #fff4bc; outline-offset: -9px; }
+.em-jogo .placar-topo { max-width: 900px; margin-inline: auto; gap: 12px; }
+@media (min-width: 1100px) {
+  .em-jogo .area-jogo { padding: 0 14px; }
+  .mesa-oval { max-width: min(680px, calc(100vh - 235px), calc(100vw - 790px)); }
+}
+@media (max-width: 560px) {
+  .abertura-ativa .abertura { margin: 39vh auto 24px; }
+  .tela-cadastro { width: min(94vw, 420px); }
+  .barra-acoes { gap: 5px; }
+  .barra-acoes .botao { padding: 8px; }
+}
+
 </style>
 </head>
 <body class="abertura-ativa">
@@ -500,6 +528,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 <rect x="380" y="40" width="240" height="10" fill="#fff"/><ellipse cx="500" cy="60" rx="170" ry="26" fill="#fff4b8" opacity=".25"/>
 <rect y="255" width="1000" height="120" fill="url(#az)"/><rect y="375" width="1000" height="225" fill="url(#lad)"/>
 <polygon points="0,375 330,375 150,600 0,600" fill="url(#luz)"/>
+<g transform="translate(518 73)"><rect x="-66" y="-11" width="132" height="23" rx="4" fill="#523521" stroke="#ffd669"/><text y="5" text-anchor="middle" fill="#fff2b0" font-family="Georgia,serif" font-size="13" font-weight="bold">BAR DO PATO 🦆</text></g>
 <rect x="470" y="110" width="96" height="70" rx="6" fill="#cfd3d6"/><rect x="478" y="118" width="80" height="54" fill="#1d2a2f"/><path d="M500 110L480 85M540 110L560 85" stroke="#555" stroke-width="3"/>
 <rect x="610" y="110" width="34" height="26" fill="#3d8f9c"/><rect x="654" y="110" width="26" height="26" fill="#d9a014"/><rect x="690" y="116" width="30" height="22" fill="#c0392b"/>
 <g transform="translate(870 130)"><circle r="54" fill="none" stroke="#6b4a30" stroke-width="3"/><g class="gira" fill="#4a3322"><ellipse cy="-28" rx="9" ry="28"/><ellipse cy="28" rx="9" ry="28"/><ellipse cx="-28" rx="28" ry="9"/><ellipse cx="28" rx="28" ry="9"/></g><circle r="8" fill="#2b1d12"/></g>
@@ -517,14 +546,12 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 <rect x="338" y="446" width="22" height="50" rx="8" fill="#d98b1f"/><rect x="345" y="432" width="8" height="18" fill="#a8620f"/>
 <rect x="420" y="486" width="30" height="20" fill="#3d63c9" transform="rotate(-12 435 496)"/><rect x="456" y="492" width="30" height="20" fill="#3d63c9" transform="rotate(10 471 502)"/>
 <rect x="520" y="476" width="22" height="30" rx="4" fill="#e5412a"/>
-<g fill="#fbf4e4" stroke="#1d1b18" stroke-width="2"><rect x="190" y="426" width="90" height="24" rx="4"/><rect x="300" y="414" width="90" height="24" rx="4"/><rect x="410" y="414" width="90" height="24" rx="4"/><rect x="520" y="426" width="90" height="24" rx="4"/></g>
-<text id="cena-nome-0" class="nome" x="235" y="443">Jogador 1</text><text id="cena-nome-1" class="nome" x="345" y="431">Jogador 2</text><text id="cena-nome-2" class="nome" x="455" y="431">Jogador 3</text><text id="cena-nome-3" class="nome" x="565" y="443">Jogador 4</text>
+
 </svg>
 </div>
 
 <div class="topo-bar">
-  <div class="logo-bar">BAR <span class="pato">🦆</span> DO PATO</div>
-  <div class="subtitulo-bar">Truco paulista: quatro jogadores, duas duplas, vence quem chegar a 12</div>
+  <h1 class="logo-bar">Truco Patolista</h1>
 </div>
 
 <div id="carregando" style="text-align:center;padding:30px;">Montando a mesa…</div>
@@ -532,7 +559,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 <!-- ======================= TELA DE CADASTRO ======================= -->
 <div id="tela-cadastro" class="tela-cadastro escondido">
   <h2>Quem senta na mesa?</h2>
-  <p class="explicacao">Jogadores 1 e 3 formam a Dupla 1; jogadores 2 e 4 formam a Dupla 2. Sentem-se alternados, como numa mesa de bar de verdade.</p>
+  <p class="explicacao">Sentem-se em duplas alternadas. Toque no retrato para escolher seu personagem.</p>
   <p id="aviso-nova-partida" class="aviso-carregar escondido">Ao abrir uma nova mesa, ela substitui a partida salva para carregar. As estatísticas anteriores continuam no mural.</p>
   <form id="form-cadastro">
     <div class="campo-dupla">
@@ -554,9 +581,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     <div class="erro-cadastro" id="erro-cadastro"></div>
     <button class="botao-grande" type="submit">Abrir a mesa 🂠</button>
   </form>
-  <button class="botao secundario" type="button" id="botao-estilo-cadastro" style="margin-top:10px;width:100%;">🎨 Estilo: mesa, baralho e cenário</button>
   <button class="botao secundario" type="button" id="botao-menu" style="margin-top:8px;width:100%;">← Voltar ao menu</button>
-  <button class="botao secundario" type="button" id="botao-ajuda-cadastro" style="margin-top:10px;width:100%;" onclick="document.getElementById('modal-ajuda').classList.remove('escondido')">? Nunca joguei truco — como funciona?</button>
 </div>
 
 <!-- ======================= TELA DE FIM DE PARTIDA ======================= -->
@@ -577,7 +602,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     <div class="centro-placar">
       <div class="chip-info" id="info-mao-rodada">Mão 1, rodada 1 de 3</div>
       <div class="chip-valor-mao" id="info-valor-mao">VALE 1 PONTO</div>
-      <button class="botao secundario" id="botao-novo-jogo-topo">Sair da partida</button>
     </div>
     <div class="dupla-placar d2"><div class="nomes" id="nomes-d2"></div><div class="num" id="placar-d2">0</div><div class="pips" id="pips-d2"></div></div>
   </div>
@@ -628,11 +652,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   <button class="botao" id="botao-chat">💬 Chat de sinais</button>
   <button class="botao var" id="botao-var">🎥 VAR</button>
   <button class="botao stats" id="botao-stats">📒 Caderneta</button>
-  <button class="botao ajuda" id="botao-ajuda">❓ Ajuda</button>
-  <button class="botao" id="botao-som" title="Ligar ou desligar o som">🔊</button>
-  <button class="botao" id="botao-musica" title="Música de fundo">🎵</button>
-  <button class="botao" id="botao-estilo">🎨 Estilo</button>
-  <button class="botao" data-abre="modal-forca">🃏 Força</button>
+  <button class="botao" id="abrir-menu-partida" data-abre="modal-menu">☰ Menu</button>
 </div>
 
 <!-- ======================= OVERLAY: PASSE O DISPOSITIVO ======================= -->
@@ -710,40 +730,42 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 <div class="sobreposicao escondido" id="modal-ajuda">
   <div class="modal-caixa">
     <div class="modal-fechar-linha"><button class="botao secundario" id="ajuda-fechar">Fechar ✕</button></div>
-    <h2>❓ Como jogar Truco Paulista</h2>
-    <ul class="lista-ajuda">
-      <li><b>Objetivo:</b> a primeira dupla a somar 12 pontos vence a partida.</li>
-      <li><b>Mão:</b> cada mão tem até 3 rodadas; cada jogador recebe 3 cartas.</li>
-      <li><b>Vira e manilha:</b> a carta virada no baralho define a manilha — a carta de valor seguinte, de qualquer naipe. Manilhas vencem qualquer carta comum. A manilha de Paus é o ZAP, a mais forte de todas.</li>
-      <li><b>Vencendo a mão:</b> quem ganha 2 das 3 rodadas (ou vence a 1ª e empata outra) leva os pontos da mão.</li>
-      <li><b>Truco, seis, doze:</b> depois de confirmar quem está com o dispositivo, somente a próxima pessoa da mesa pode consultar a própria mão antes de aceitar, aumentar ou correr.</li>
-      <li><b>Sinais:</b> combine sinais com o parceiro sem jogar carta nem perder a vez. O chat de sinais mostra o registro para a mesa.</li>
-      <li><b>VAR:</b> a qualquer momento, sem perder a vez, você pode conferir as cartas já jogadas em cada rodada, inclusive a que está em andamento.</li>
-      <li><b>Caderneta:</b> mostra quantas mãos cada jogador já ganhou e sua taxa de fuga (corridas / pedidos recebidos).</li>
-    </ul>
+    <h2>Como jogar</h2>
+    <p>A primeira dupla a marcar <b>12 pontos</b> vence. Os parceiros sentam frente a frente e compartilham o placar.</p>
+    <h3>Da mão à primeira jogada</h3>
+    <p>Cada pessoa recebe três cartas. A carta virada na mesa, a <b>vira</b>, define quais cartas serão as mais fortes desta mão.</p>
+    <p>Passe o dispositivo para quem a tela indicar. Confirme seu nome para ver suas cartas. Clique em uma carta ou arraste-a até a mesa. Cada pessoa joga uma carta por rodada.</p>
+    <h3>Força das cartas</h3>
+    <p>Leia da mais fraca para a mais forte. Entre cartas comuns, só o valor decide.</p>
+    <div class="forca-linha" id="forca-cartas"></div>
+    <p>O valor logo depois da vira vira <b>manilha</b> e vence qualquer carta comum. Se virar 7, todas as damas (Q) são manilhas. Se virar 3, o ciclo recomeça no 4.</p>
+    <p>Entre manilhas, do naipe mais fraco ao mais forte: ♦ ouros, ♠ espadas, ♥ copas e ♣ paus. A manilha de paus é o <b>Zap</b>.</p>
+    <h3>Quem leva os pontos?</h3>
+    <p>A carta mais forte ganha a rodada. Se as duas duplas jogarem cartas de mesma força máxima, a rodada empata. Quem ganhar duas rodadas leva a mão, que começa valendo um ponto.</p>
+    <details><summary>Como os empates decidem a mão?</summary><p>Se uma das duas primeiras rodadas empatar, a dupla que vencer a outra leva a mão. Se cada dupla ganhar uma e a terceira empatar, vale a primeira vitória. Com três empates, vence a dupla que abriu a mão.</p></details>
+    <h3>Pedir truco</h3>
+    <p>Na sua vez, antes de jogar, você pode pedir <b>truco</b> para a mão valer 3. O dispositivo passa à próxima pessoa, que consulta a própria mão e decide.</p>
+    <ul><li><b>Aceitar</b> faz valer o novo valor. Quem estava na vez joga a carta.</li><li><b>Correr</b> encerra a mão e dá à dupla que pediu os pontos que já valiam. Correr do primeiro truco dá 1 ponto.</li><li><b>Aumentar</b> passa o pedido à pessoa seguinte. Depois do truco vem o seis, depois o doze.</li></ul>
+    <h3>Durante a partida</h3>
+    <p>Use <b>Sinal</b> para enviar um gesto ao parceiro. O chat registra os gestos para a mesa. O <b>VAR</b> mostra as jogadas e apostas, e a <b>Caderneta</b> reúne as estatísticas.</p>
+    <p>O jogo salva cada ação neste navegador. Ao voltar, escolha <b>Continuar jogo</b> para retomar da última jogada.</p>
   </div>
 </div>
 
 <div class="sobreposicao escondido" id="modal-perfil"><div class="modal-caixa"><h2 id="perfil-titulo">Personagem</h2><div id="perfil-preview"></div><div id="perfil-opcoes"></div><button class="botao-grande" id="perfil-ok" type="button">Pronto</button></div></div>
-<div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>🎨 Estilo do jogo</h2><div id="estilo-opcoes"></div><button class="botao-grande" id="estilo-ok" type="button">Pronto</button></div></div>
-<div class="abertura" id="abertura">
-  <p style="margin:0;color:#fff;text-shadow:0 2px 4px #000;font-weight:700;">Quatro jogadores, duas duplas, uma mesa de boteco.</p>
-  <button class="botao-grande" id="ab-jogar" type="button">▶ Jogar</button>
-  <button class="botao-menu escondido" id="ab-carregar" type="button">📂 Carregar partida</button>
+<div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><h3>Som</h3><div class="grp"><button class="opt" id="botao-som">Efeitos ligados</button><button class="opt" id="botao-musica">Música</button></div><div id="estilo-opcoes"></div><details class="dados-menu"><summary>Histórico e estatísticas</summary><button class="opt" data-abre="modal-ranking">Mural de ranking</button> <button class="opt" data-abre="modal-ultima">Última partida</button></details><button class="botao-grande" id="estilo-ok">Pronto</button></div></div>
+<nav class="abertura" id="abertura" aria-label="Menu inicial">
+  <button class="botao-grande" id="ab-jogar">Novo jogo</button>
+  <button class="botao-menu" id="ab-carregar" disabled>Continuar jogo</button>
+  <button class="botao-menu" data-abre="modal-ajuda">Como jogar</button>
+  <button class="botao-menu" data-abre="modal-estilo">Configurações</button>
+  <button class="botao-menu" data-abre="modal-creditos">Créditos</button>
   <p id="ab-carregar-aviso" class="aviso-carregar escondido" role="status"></p>
-  <button class="botao-menu" id="ab-ajuda" type="button">📖 Como jogar</button>
-  <button class="botao-menu" data-abre="modal-forca" type="button">🃏 Força das cartas</button>
-  <button class="botao-menu" data-abre="modal-ranking" type="button">🏆 Mural de ranking</button>
-  <button class="botao-menu" data-abre="modal-ultima" type="button">📝 Última partida</button>
-  <button class="botao-menu" id="ab-estilo" type="button">🎨 Estilo: mesa, baralho e cenário</button>
-  <button class="botao-menu" id="ab-musica" type="button">🎵 Música</button>
-  <button class="botao-menu" data-abre="modal-creditos" type="button">🦆 Créditos</button>
-</div>
-<div class="sobreposicao escondido" id="modal-forca"><div class="modal-caixa"><h2>🃏 Força das cartas</h2><p class="explicacao" style="text-align:center">Da mais fraca para a mais forte (a manilha vem acima de todas):</p><div class="forca-linha" id="forca-cartas"></div>
-<ul class="lista-ajuda"><li><b>Manilha:</b> é a carta seguinte à <b>vira</b> na ordem acima (vira 7, manilha é a Dama; vira 3, manilha é o 4) e vence todas as comuns.</li><li><b>Entre as manilhas</b> o naipe decide: ♣ Paus (o <b>Zap</b>) &gt; ♥ Copas &gt; ♠ Espadas &gt; ♦ Ouros.</li></ul><button class="botao-grande" data-fecha type="button">Entendi</button></div></div>
+</nav>
+<div class="sobreposicao escondido" id="modal-menu"><div class="modal-caixa menu-partida"><h2>Menu da partida</h2><button class="botao-grande" data-fecha>Voltar à mesa</button><button class="botao-menu" data-abre="modal-ajuda">Como jogar</button><button class="botao-menu" data-abre="modal-estilo">Configurações</button><button class="botao-menu sair-menu" id="botao-novo-jogo-topo">Sair da partida</button></div></div>
 <div class="sobreposicao escondido" id="modal-ranking"><div class="modal-caixa modal-dados"><h2>🏆 Mural de ranking</h2><div id="ranking-corpo"></div><button class="botao secundario" id="ranking-limpar" type="button" style="margin-top:10px">Limpar ranking</button><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
 <div class="sobreposicao escondido" id="modal-ultima"><div class="modal-caixa modal-dados"><h2>📝 Última partida</h2><div id="ultima-resumo"></div><div id="ultima-stats"></div><div class="botoes-ultima"><button class="botao secundario" id="ultima-var" type="button">🎥 Ver VAR</button><button class="botao secundario" id="ultima-chat" type="button">💬 Ver sinais</button></div><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
-<div class="sobreposicao escondido" id="modal-creditos"><div class="modal-caixa"><h2>🦆 Créditos</h2><p><b>Bar do Pato — Truco</b></p><p>Regras e lógica do jogo: equipe do projeto, em C (pilha, fila, lista e árvore AVL), compilado para WebAssembly.</p><p>Interface e estilo visual: feitos com IA, sem alterar o código do jogo.</p><p>Música de fundo: composição original, sintetizada no próprio navegador.</p><p><i>Para colocar os nomes da turma aqui, edite este texto em web/index_template.html.</i></p><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
+<div class="sobreposicao escondido" id="modal-creditos"><div class="modal-caixa"><h2>🦆 Créditos</h2><p><b>Truco Patolista</b></p><p>Regras e lógica do jogo: equipe do projeto, em C (pilha, fila, lista e árvore AVL), compilado para WebAssembly.</p><p>Interface e estilo visual: feitos com IA, sem alterar o código do jogo.</p><p>Música de fundo: composição original, sintetizada no próprio navegador.</p><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
 <div class="grito escondido" id="grito"><b></b><i></i></div>
 <canvas id="confete" class="escondido"></canvas>
 
@@ -906,7 +928,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   let partidaAtiva = null;
   const botaoVar = document.getElementById("botao-var");
   const botaoStats = document.getElementById("botao-stats");
-  const botaoAjuda = document.getElementById("botao-ajuda");
   const botaoNovoJogo = document.getElementById("botao-novo-jogo-topo");
   const barraAcoes = document.getElementById("barra-acoes-wrapper");
 
@@ -1013,7 +1034,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
         el.tabIndex = 0;
         el.setAttribute("role", "button");
         el.setAttribute("aria-label", "Jogar " + carta.rotulo + " de " + carta.naipe);
-        el.addEventListener("click", () => jogarCarta(idx + 1));
+        habilitarArraste(el, idx + 1);
         el.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jogarCarta(idx + 1); }
         });
@@ -1145,6 +1166,53 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     return true;
   }
 
+  const mesaDeJogo = document.querySelector(".mesa-oval");
+  function habilitarArraste(carta, indice) {
+    let gesto = null;
+    let arrastou = false;
+    let copia = null;
+    function limpar() {
+      copia?.remove();
+      copia = null;
+      gesto = null;
+      mesaDeJogo.classList.remove("destino-carta");
+    }
+    carta.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      arrastou = false;
+      gesto = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      carta.setPointerCapture(e.pointerId);
+    });
+    carta.addEventListener("pointermove", (e) => {
+      if (!gesto || gesto.id !== e.pointerId) return;
+      if (!arrastou && Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) < 7) return;
+      if (!copia) {
+        arrastou = true;
+        copia = carta.cloneNode(true);
+        copia.classList.add("carta-arrastada");
+        copia.removeAttribute("role");
+        copia.tabIndex = -1;
+        copia.setAttribute("aria-hidden", "true");
+        document.body.appendChild(copia);
+      }
+      copia.style.left = e.clientX + "px";
+      copia.style.top = e.clientY + "px";
+      mesaDeJogo.classList.toggle("destino-carta", sobreMesa(e));
+    });
+    function sobreMesa(e) {
+      return document.elementFromPoint(e.clientX, e.clientY)?.closest(".mesa-oval") === mesaDeJogo;
+    }
+    carta.addEventListener("pointerup", (e) => {
+      if (gesto?.id !== e.pointerId) return;
+      const jogar = arrastou && sobreMesa(e);
+      limpar();
+      if (jogar) jogarCarta(indice);
+    });
+    carta.addEventListener("lostpointercapture", limpar);
+    carta.addEventListener("pointercancel", limpar);
+    carta.addEventListener("click", () => { if (!arrastou) jogarCarta(indice); });
+  }
+
   function jogarCarta(indice) {
     if (registrarAcao("jogar", indice)) renderizar();
   }
@@ -1274,7 +1342,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   });
   document.getElementById("stats-fechar").addEventListener("click", () => modalStats.classList.add("escondido"));
 
-  botaoAjuda.addEventListener("click", () => modalAjuda.classList.remove("escondido"));
   document.getElementById("ajuda-fechar").addEventListener("click", () => modalAjuda.classList.add("escondido"));
 
   function irParaCadastro(menu = false) {
@@ -1312,6 +1379,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   });
   sairConfirmar.addEventListener("click", () => {
     modalSair.classList.add("escondido");
+    document.getElementById("modal-menu").classList.add("escondido");
     wasmExports.motor_reiniciar();
     partidaAtiva = null;
     irParaCadastro(true);
@@ -1415,7 +1483,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     else if (t === "corre") { tom(900, .6, "sine", .25, 0, 150); ruido(.3, .2, .1, 1500); }
     else if (t === "vitoria") [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tom(f, .35, "triangle", .25, i * .14));
   }
-  document.getElementById("botao-som").addEventListener("click", (e) => { mudo = !mudo; e.currentTarget.textContent = mudo ? "🔇" : "🔊"; });
+  document.getElementById("botao-som").addEventListener("click", (e) => { mudo = !mudo; e.currentTarget.textContent = mudo ? "Efeitos desligados" : "Efeitos ligados"; });
 
   function voar(el, assento, carta) {
     som("carta");
@@ -1606,9 +1674,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     document.querySelector(".cena").dataset.cen = estilo.cen;
     desenharEstilo();
   });
-  ["botao-estilo", "botao-estilo-cadastro"].forEach((id) => document.getElementById(id).addEventListener("click", () => {
-    desenharEstilo(); document.getElementById("modal-estilo").classList.remove("escondido");
-  }));
+
   document.getElementById("estilo-ok").addEventListener("click", () => document.getElementById("modal-estilo").classList.add("escondido"));
   aplicarPerfis();
 
@@ -1681,9 +1747,9 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   function atualizarMenuSave() {
     const ultima = dadosBar.ultima;
     const temSave = !!ultima?.retomada;
-    botaoCarregar.classList.toggle("escondido", !temSave);
+    botaoCarregar.disabled = !temSave;
     document.getElementById("aviso-nova-partida").classList.toggle("escondido", !temSave);
-    if (temSave) botaoCarregar.textContent = `📂 Carregar partida · Mão ${ultima.mao}, rodada ${ultima.rodada}`;
+    botaoCarregar.title = temSave ? `Mão ${ultima.mao}, rodada ${ultima.rodada}` : "Nenhuma partida salva";
     avisoCarregar.classList.add("escondido");
   }
 
@@ -1776,7 +1842,9 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-abre]");
     if (a) {
-      if (a.dataset.abre === "modal-forca") desenharForca();
+      a.closest(".sobreposicao")?.classList.add("escondido");
+      if (a.dataset.abre === "modal-ajuda") desenharForca();
+      if (a.dataset.abre === "modal-estilo") desenharEstilo();
       if (a.dataset.abre === "modal-ranking") desenharRanking();
       if (a.dataset.abre === "modal-ultima") desenharUltima();
       document.getElementById(a.dataset.abre).classList.remove("escondido");
@@ -1793,8 +1861,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   });
   document.getElementById("ab-jogar").addEventListener("click", () => document.body.classList.remove("abertura-ativa"));
   document.getElementById("botao-menu").addEventListener("click", () => document.body.classList.add("abertura-ativa"));
-  document.getElementById("ab-ajuda").addEventListener("click", () => (document.getElementById("botao-ajuda-cadastro") || document.getElementById("botao-ajuda")).click());
-  document.getElementById("ab-estilo").addEventListener("click", () => document.getElementById("botao-estilo-cadastro").click());
 
   function explodir(el) {
     if (reduz) { som("trovao"); return; }
@@ -1903,9 +1969,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     mus.gain.cancelScheduledValues(T); mus.gain.setTargetAtTime(v * .25, T, .05); mus.gain.setTargetAtTime(v, T + 1.6, .4);
   }
   function rotulosMusica() {
-    const b = document.getElementById("botao-musica"), a = document.getElementById("ab-musica");
-    b.textContent = NIVEIS[musNivel][0]; b.title = "Música de fundo: " + NIVEIS[musNivel][2];
-    a.textContent = "🎵 Música: " + NIVEIS[musNivel][2];
+    document.getElementById("botao-musica").textContent = "Música " + NIVEIS[musNivel][2];
   }
   function ciclarMusica() {
     musNivel = (musNivel + 1) % 3; musIniciada = true;
@@ -1913,7 +1977,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     else { ctxMus(); mus.gain.cancelScheduledValues(ctxSom.currentTime); mus.gain.setTargetAtTime(NIVEIS[musNivel][1], ctxSom.currentTime, .1); ligarMusica(); }
     rotulosMusica();
   }
-  ["botao-musica", "ab-musica"].forEach((id) => document.getElementById(id).addEventListener("click", ciclarMusica));
+  document.getElementById("botao-musica").addEventListener("click", ciclarMusica);
   const iniciarMusica = () => { musIniciada = true; ligarMusica(); };
   document.addEventListener("pointerdown", iniciarMusica, { once: true });
   document.addEventListener("keydown", iniciarMusica, { once: true });
@@ -1926,13 +1990,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     raiz.style.setProperty("--px", ((e.clientX / innerWidth - 0.5) * 2).toFixed(3));
     raiz.style.setProperty("--py", ((e.clientY / innerHeight - 0.5) * 2).toFixed(3));
   });
-  [0, 1, 2, 3].forEach((i) => {
-    document.getElementById("nome-jogador-" + i).addEventListener("input", (e) => {
-      const v = e.target.value.trim();
-      document.getElementById("cena-nome-" + i).textContent = v ? v.slice(0, 12) : "Jogador " + (i + 1);
-    });
-  });
-
   carregarMotor()
     .then(() => {
       document.getElementById("carregando").classList.add("escondido");

@@ -476,3 +476,31 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .botoes-sair { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 #sair-aviso:empty { display: none; }
 .aviso-carregar { margin: 0; padding: 8px; border-radius: 8px; color: var(--tinta); background: var(--creme); }
+
+.logo-bar { margin: 0; line-height: 1.25; }
+.abertura-ativa .abertura { margin-top: clamp(55px, 14vh, 160px); gap: 12px; }
+.abertura button:disabled { background: #dbd1bb; color: #625644; cursor: default; }
+.modal-caixa h3 { margin: 20px 0 6px; }
+#modal-ajuda p, #modal-ajuda li { line-height: 1.5; }
+.dados-menu { margin: 18px 0; }
+.dados-menu summary, #modal-ajuda summary { cursor: pointer; font-weight: bold; }
+.dados-menu button { margin-top: 8px; }
+.menu-partida { max-width: 340px; display: grid; gap: 12px; }
+.menu-partida .botao-grande { margin: 0; }
+.sair-menu { margin-top: 10px; color: #8e2e21; }
+.cartao-overlay [data-sair] { display: block; margin: 16px auto 0; }
+#aviso-nova-partida { font-size: .85rem; }
+.carta-jogavel { touch-action: none; user-select: none; cursor: grab; }
+.carta.carta-arrastada { position: fixed; z-index: 90; pointer-events: none; margin: 0; transform: translate(-50%, -65%) rotate(-7deg); opacity: .94; }
+.mesa-oval.destino-carta { outline: 5px solid #fff4bc; outline-offset: -9px; }
+.em-jogo .placar-topo { max-width: 900px; margin-inline: auto; gap: 12px; }
+@media (min-width: 1100px) {
+  .em-jogo .area-jogo { padding: 0 14px; }
+  .mesa-oval { max-width: min(680px, calc(100vh - 235px), calc(100vw - 790px)); }
+}
+@media (max-width: 560px) {
+  .abertura-ativa .abertura { margin: 39vh auto 24px; }
+  .tela-cadastro { width: min(94vw, 420px); }
+  .barra-acoes { gap: 5px; }
+  .barra-acoes .botao { padding: 8px; }
+}

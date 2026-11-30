@@ -155,7 +155,6 @@
   let partidaAtiva = null;
   const botaoVar = document.getElementById("botao-var");
   const botaoStats = document.getElementById("botao-stats");
-  const botaoAjuda = document.getElementById("botao-ajuda");
   const botaoNovoJogo = document.getElementById("botao-novo-jogo-topo");
   const barraAcoes = document.getElementById("barra-acoes-wrapper");
 
@@ -262,7 +261,7 @@
         el.tabIndex = 0;
         el.setAttribute("role", "button");
         el.setAttribute("aria-label", "Jogar " + carta.rotulo + " de " + carta.naipe);
-        el.addEventListener("click", () => jogarCarta(idx + 1));
+        habilitarArraste(el, idx + 1);
         el.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jogarCarta(idx + 1); }
         });
@@ -394,6 +393,53 @@
     return true;
   }
 
+  const mesaDeJogo = document.querySelector(".mesa-oval");
+  function habilitarArraste(carta, indice) {
+    let gesto = null;
+    let arrastou = false;
+    let copia = null;
+    function limpar() {
+      copia?.remove();
+      copia = null;
+      gesto = null;
+      mesaDeJogo.classList.remove("destino-carta");
+    }
+    carta.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      arrastou = false;
+      gesto = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      carta.setPointerCapture(e.pointerId);
+    });
+    carta.addEventListener("pointermove", (e) => {
+      if (!gesto || gesto.id !== e.pointerId) return;
+      if (!arrastou && Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) < 7) return;
+      if (!copia) {
+        arrastou = true;
+        copia = carta.cloneNode(true);
+        copia.classList.add("carta-arrastada");
+        copia.removeAttribute("role");
+        copia.tabIndex = -1;
+        copia.setAttribute("aria-hidden", "true");
+        document.body.appendChild(copia);
+      }
+      copia.style.left = e.clientX + "px";
+      copia.style.top = e.clientY + "px";
+      mesaDeJogo.classList.toggle("destino-carta", sobreMesa(e));
+    });
+    function sobreMesa(e) {
+      return document.elementFromPoint(e.clientX, e.clientY)?.closest(".mesa-oval") === mesaDeJogo;
+    }
+    carta.addEventListener("pointerup", (e) => {
+      if (gesto?.id !== e.pointerId) return;
+      const jogar = arrastou && sobreMesa(e);
+      limpar();
+      if (jogar) jogarCarta(indice);
+    });
+    carta.addEventListener("lostpointercapture", limpar);
+    carta.addEventListener("pointercancel", limpar);
+    carta.addEventListener("click", () => { if (!arrastou) jogarCarta(indice); });
+  }
+
   function jogarCarta(indice) {
     if (registrarAcao("jogar", indice)) renderizar();
   }
@@ -523,7 +569,6 @@
   });
   document.getElementById("stats-fechar").addEventListener("click", () => modalStats.classList.add("escondido"));
 
-  botaoAjuda.addEventListener("click", () => modalAjuda.classList.remove("escondido"));
   document.getElementById("ajuda-fechar").addEventListener("click", () => modalAjuda.classList.add("escondido"));
 
   function irParaCadastro(menu = false) {
@@ -561,6 +606,7 @@
   });
   sairConfirmar.addEventListener("click", () => {
     modalSair.classList.add("escondido");
+    document.getElementById("modal-menu").classList.add("escondido");
     wasmExports.motor_reiniciar();
     partidaAtiva = null;
     irParaCadastro(true);
@@ -664,7 +710,7 @@
     else if (t === "corre") { tom(900, .6, "sine", .25, 0, 150); ruido(.3, .2, .1, 1500); }
     else if (t === "vitoria") [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tom(f, .35, "triangle", .25, i * .14));
   }
-  document.getElementById("botao-som").addEventListener("click", (e) => { mudo = !mudo; e.currentTarget.textContent = mudo ? "🔇" : "🔊"; });
+  document.getElementById("botao-som").addEventListener("click", (e) => { mudo = !mudo; e.currentTarget.textContent = mudo ? "Efeitos desligados" : "Efeitos ligados"; });
 
   function voar(el, assento, carta) {
     som("carta");
@@ -855,9 +901,7 @@
     document.querySelector(".cena").dataset.cen = estilo.cen;
     desenharEstilo();
   });
-  ["botao-estilo", "botao-estilo-cadastro"].forEach((id) => document.getElementById(id).addEventListener("click", () => {
-    desenharEstilo(); document.getElementById("modal-estilo").classList.remove("escondido");
-  }));
+
   document.getElementById("estilo-ok").addEventListener("click", () => document.getElementById("modal-estilo").classList.add("escondido"));
   aplicarPerfis();
 
@@ -930,9 +974,9 @@
   function atualizarMenuSave() {
     const ultima = dadosBar.ultima;
     const temSave = !!ultima?.retomada;
-    botaoCarregar.classList.toggle("escondido", !temSave);
+    botaoCarregar.disabled = !temSave;
     document.getElementById("aviso-nova-partida").classList.toggle("escondido", !temSave);
-    if (temSave) botaoCarregar.textContent = `📂 Carregar partida · Mão ${ultima.mao}, rodada ${ultima.rodada}`;
+    botaoCarregar.title = temSave ? `Mão ${ultima.mao}, rodada ${ultima.rodada}` : "Nenhuma partida salva";
     avisoCarregar.classList.add("escondido");
   }
 
@@ -1025,7 +1069,9 @@
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-abre]");
     if (a) {
-      if (a.dataset.abre === "modal-forca") desenharForca();
+      a.closest(".sobreposicao")?.classList.add("escondido");
+      if (a.dataset.abre === "modal-ajuda") desenharForca();
+      if (a.dataset.abre === "modal-estilo") desenharEstilo();
       if (a.dataset.abre === "modal-ranking") desenharRanking();
       if (a.dataset.abre === "modal-ultima") desenharUltima();
       document.getElementById(a.dataset.abre).classList.remove("escondido");
@@ -1042,8 +1088,6 @@
   });
   document.getElementById("ab-jogar").addEventListener("click", () => document.body.classList.remove("abertura-ativa"));
   document.getElementById("botao-menu").addEventListener("click", () => document.body.classList.add("abertura-ativa"));
-  document.getElementById("ab-ajuda").addEventListener("click", () => (document.getElementById("botao-ajuda-cadastro") || document.getElementById("botao-ajuda")).click());
-  document.getElementById("ab-estilo").addEventListener("click", () => document.getElementById("botao-estilo-cadastro").click());
 
   function explodir(el) {
     if (reduz) { som("trovao"); return; }
@@ -1152,9 +1196,7 @@
     mus.gain.cancelScheduledValues(T); mus.gain.setTargetAtTime(v * .25, T, .05); mus.gain.setTargetAtTime(v, T + 1.6, .4);
   }
   function rotulosMusica() {
-    const b = document.getElementById("botao-musica"), a = document.getElementById("ab-musica");
-    b.textContent = NIVEIS[musNivel][0]; b.title = "Música de fundo: " + NIVEIS[musNivel][2];
-    a.textContent = "🎵 Música: " + NIVEIS[musNivel][2];
+    document.getElementById("botao-musica").textContent = "Música " + NIVEIS[musNivel][2];
   }
   function ciclarMusica() {
     musNivel = (musNivel + 1) % 3; musIniciada = true;
@@ -1162,7 +1204,7 @@
     else { ctxMus(); mus.gain.cancelScheduledValues(ctxSom.currentTime); mus.gain.setTargetAtTime(NIVEIS[musNivel][1], ctxSom.currentTime, .1); ligarMusica(); }
     rotulosMusica();
   }
-  ["botao-musica", "ab-musica"].forEach((id) => document.getElementById(id).addEventListener("click", ciclarMusica));
+  document.getElementById("botao-musica").addEventListener("click", ciclarMusica);
   const iniciarMusica = () => { musIniciada = true; ligarMusica(); };
   document.addEventListener("pointerdown", iniciarMusica, { once: true });
   document.addEventListener("keydown", iniciarMusica, { once: true });
@@ -1175,13 +1217,6 @@
     raiz.style.setProperty("--px", ((e.clientX / innerWidth - 0.5) * 2).toFixed(3));
     raiz.style.setProperty("--py", ((e.clientY / innerHeight - 0.5) * 2).toFixed(3));
   });
-  [0, 1, 2, 3].forEach((i) => {
-    document.getElementById("nome-jogador-" + i).addEventListener("input", (e) => {
-      const v = e.target.value.trim();
-      document.getElementById("cena-nome-" + i).textContent = v ? v.slice(0, 12) : "Jogador " + (i + 1);
-    });
-  });
-
   carregarMotor()
     .then(() => {
       document.getElementById("carregando").classList.add("escondido");
