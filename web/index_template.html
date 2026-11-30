@@ -53,7 +53,6 @@ __CSS__
 <!-- ======================= TELA DE CADASTRO ======================= -->
 <div id="tela-cadastro" class="tela-cadastro escondido">
   <h2>Quem senta na mesa?</h2>
-  <p class="explicacao">Sentem-se em duplas alternadas. Toque no retrato para escolher seu personagem.</p>
   <p id="aviso-nova-partida" class="aviso-carregar escondido">Ao abrir uma nova mesa, ela substitui a partida salva para carregar. As estatísticas anteriores continuam no mural.</p>
   <form id="form-cadastro">
     <div class="campo-dupla">
@@ -73,7 +72,7 @@ __CSS__
       <button type="button" class="botao-perfil" data-i="3" title="Montar personagem"></button><input id="nome-jogador-3" maxlength="29" placeholder="Jogador 4" required autocomplete="off">
     </div>
     <div class="erro-cadastro" id="erro-cadastro"></div>
-    <button class="botao-grande" type="submit">Abrir a mesa 🂠</button>
+    <button class="botao-grande" type="submit">Abrir a mesa</button>
   </form>
   <button class="botao secundario" type="button" id="botao-menu" style="margin-top:8px;width:100%;">← Voltar ao menu</button>
 </div>
@@ -83,9 +82,9 @@ __CSS__
   <div class="trofeu">🏆</div><div class="podio" id="fim-podio"></div>
   <div class="vencedor" id="fim-vencedor"></div>
   <p id="fim-placar"></p>
-  <button class="botao secundario" data-abre="modal-ranking" type="button">🏆 Ver ranking</button>
+  <button class="botao secundario" data-abre="modal-ranking" type="button">Ver ranking</button>
   <p id="fim-mao-cara"></p>
-  <button class="botao-grande" id="botao-jogar-novamente">Jogar outra partida</button>
+  <button class="botao-grande" id="botao-jogar-novamente">Jogar novamente</button>
   <button class="botao secundario" id="fim-voltar-menu">Voltar ao menu</button>
 </div>
 
@@ -130,40 +129,15 @@ __CSS__
     <div class="quem" id="quem-joga"></div>
     <div class="leque-mao" id="leque-mao"></div>
   </div>
-</div>
-
-<!-- ======================= BARRA DE ACOES ======================= -->
-<div class="barra-acoes escondido" id="barra-acoes-wrapper">
-  <button class="botao truco" id="botao-truco">Pedir aumento</button>
-  <span style="position:relative;">
-    <button class="botao sinal" id="botao-sinal">🤝 Sinal</button>
-    <div class="popover-sinal escondido" id="popover-sinal">
-      <button class="botao secundario" data-gesto="1" title="Piscar">😉 Piscar</button>
-      <button class="botao secundario" data-gesto="2" title="Sobrancelha">🤨 Sobrancelha</button>
-      <button class="botao secundario" data-gesto="3" title="Tocar na mesa">👆 Mesa</button>
-    </div>
-  </span>
-  <button class="botao" id="botao-chat">💬 Chat de sinais</button>
-  <button class="botao var" id="botao-var">🎥 VAR</button>
-  <button class="botao stats" id="botao-stats">📒 Caderneta</button>
-  <button class="botao" id="abrir-menu-partida" data-abre="modal-menu">☰ Menu</button>
-</div>
-
-<!-- ======================= OVERLAY: PASSE O DISPOSITIVO ======================= -->
-<div class="sobreposicao escondido" id="overlay-pronto">
-  <div class="cartao-overlay">
-    <div class="padrao-dorso-grande"></div>
-    <h2>Passe o dispositivo</h2>
-    <div class="nome-destaque" id="overlay-pronto-nome"></div>
-    <p id="overlay-pronto-texto"></p>
-    <button class="botao-grande" id="botao-confirmar-pronto">Sou eu — revelar minha mão</button>
-    <button class="botao secundario" data-sair type="button">Sair da partida</button>
+  <div class="painel-vez escondido" id="overlay-pronto">
+    <div class="quem" id="overlay-pronto-nome"></div>
+    <button type="button" class="revelar-mao" id="botao-confirmar-pronto">
+      <span class="dorsos-privados" aria-hidden="true"></span>
+      <span>Revelar minha mão</span>
+    </button>
   </div>
-</div>
-
-<!-- ======================= OVERLAY: NEGOCIACAO DE TRUCO ======================= -->
-<div class="sobreposicao escondido" id="overlay-negociacao">
-  <div class="cartao-overlay cartao-negociacao">
+<div class="painel-vez escondido" id="overlay-negociacao">
+  <div class="resposta-truco">
     <h2>Pedido na mesa</h2>
     <p id="negociacao-texto"></p>
     <div id="negociacao-maos" class="negociacao-maos"></div>
@@ -172,20 +146,19 @@ __CSS__
       <button class="botao secundario" id="botao-correr">Correr</button>
       <button class="botao truco escondido" id="botao-aumentar">Aumentar</button>
     </div>
-    <button class="botao secundario sair-negociacao" data-sair type="button">Sair da partida</button>
   </div>
 </div>
 
-<div class="sobreposicao escondido" id="modal-chat">
+<div class="painel-vez escondido" id="modal-chat">
   <div class="modal-caixa">
     <div class="modal-fechar-linha"><button class="botao secundario" data-fecha>Fechar ✕</button></div>
-    <h2>💬 Chat de sinais</h2>
+    <h2>Chat de sinais</h2>
     <p>Registro dos sinais enviados na mesa.</p>
     <div id="chat-conteudo"></div>
   </div>
 </div>
 
-<div class="sobreposicao escondido" id="modal-sair">
+<div class="painel-vez escondido" id="modal-sair">
   <div class="cartao-overlay" role="dialog" aria-modal="true" aria-labelledby="sair-titulo">
     <h2 id="sair-titulo">Sair da partida?</h2>
     <p id="sair-texto">O jogo foi salvo automaticamente. Você pode continuar desta rodada pelo menu.</p>
@@ -197,11 +170,31 @@ __CSS__
   </div>
 </div>
 
+
+</div>
+
+<!-- ======================= BARRA DE ACOES ======================= -->
+<div class="barra-acoes escondido" id="barra-acoes-wrapper">
+  <button class="botao truco" id="botao-truco">Pedir aumento</button>
+  <span style="position:relative;">
+    <button class="botao sinal" id="botao-sinal">Sinal</button>
+    <div class="popover-sinal escondido" id="popover-sinal">
+      <button class="botao secundario" data-gesto="1" title="Piscar">Piscar</button>
+      <button class="botao secundario" data-gesto="2" title="Sobrancelha">Sobrancelha</button>
+      <button class="botao secundario" data-gesto="3" title="Tocar na mesa">Mesa</button>
+    </div>
+  </span>
+  <button class="botao" id="botao-chat">Chat de sinais</button>
+  <button class="botao var" id="botao-var">VAR</button>
+  <button class="botao stats" id="botao-stats">Caderneta</button>
+  <button class="botao" id="abrir-menu-partida" data-abre="modal-menu">Menu</button>
+</div>
+
 <!-- ======================= MODAL: VAR ======================= -->
 <div class="sobreposicao escondido" id="modal-var">
   <div class="modal-caixa">
     <div class="modal-fechar-linha"><button class="botao secundario" id="var-fechar">Fechar ✕</button></div>
-    <h2>🎥 VAR do Bar — histórico da partida</h2>
+    <h2>VAR do Bar — histórico da partida</h2>
     <div id="var-conteudo"></div>
     <div class="controle-var">
       <button class="botao secundario" id="var-anterior">⟵ Anterior</button>
@@ -215,7 +208,7 @@ __CSS__
 <div class="sobreposicao escondido" id="modal-stats">
   <div class="modal-caixa">
     <div class="modal-fechar-linha"><button class="botao secundario" id="stats-fechar">Fechar ✕</button></div>
-    <h2>📒 Caderneta do Bar</h2>
+    <h2>Caderneta do Bar</h2>
     <div id="stats-conteudo"></div>
   </div>
 </div>
@@ -228,7 +221,7 @@ __CSS__
     <p>A primeira dupla a marcar <b>12 pontos</b> vence. Os parceiros sentam frente a frente e compartilham o placar.</p>
     <h3>Da mão à primeira jogada</h3>
     <p>Cada pessoa recebe três cartas. A carta virada na mesa, a <b>vira</b>, define quais cartas serão as mais fortes desta mão.</p>
-    <p>Passe o dispositivo para quem a tela indicar. Confirme seu nome para ver suas cartas. Clique em uma carta ou arraste-a até a mesa. Cada pessoa joga uma carta por rodada.</p>
+    <p>Passe o dispositivo para quem a tela indicar. Toque nas cartas viradas para revelar sua mão. Clique em uma carta ou arraste-a até a mesa. Cada pessoa joga uma carta por rodada.</p>
     <h3>Força das cartas</h3>
     <p>Leia da mais fraca para a mais forte. Entre cartas comuns, só o valor decide.</p>
     <div class="forca-linha" id="forca-cartas"></div>
@@ -247,19 +240,25 @@ __CSS__
 </div>
 
 <div class="sobreposicao escondido" id="modal-perfil"><div class="modal-caixa"><h2 id="perfil-titulo">Personagem</h2><div id="perfil-preview"></div><div id="perfil-opcoes"></div><button class="botao-grande" id="perfil-ok" type="button">Pronto</button></div></div>
-<div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><h3>Som</h3><div class="grp"><button class="opt" id="botao-som">Efeitos ligados</button><button class="opt" id="botao-musica">Música</button></div><div id="estilo-opcoes"></div><details class="dados-menu"><summary>Histórico e estatísticas</summary><button class="opt" data-abre="modal-ranking">Mural de ranking</button> <button class="opt" data-abre="modal-ultima">Última partida</button></details><button class="botao-grande" id="estilo-ok">Pronto</button></div></div>
+<div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><h3>Som</h3><div class="grp"><button class="opt" id="botao-som">Efeitos ligados</button><button class="opt" id="botao-musica">Música</button></div><div id="estilo-opcoes"></div><button class="opt" data-abre="modal-creditos">Créditos</button><button class="botao-grande" id="estilo-ok">Pronto</button></div></div>
 <nav class="abertura" id="abertura" aria-label="Menu inicial">
   <button class="botao-grande" id="ab-jogar">Novo jogo</button>
   <button class="botao-menu" id="ab-carregar" disabled>Continuar jogo</button>
+  <button class="botao-menu" data-abre="modal-murais">Murais</button>
   <button class="botao-menu" data-abre="modal-ajuda">Como jogar</button>
   <button class="botao-menu" data-abre="modal-estilo">Configurações</button>
-  <button class="botao-menu" data-abre="modal-creditos">Créditos</button>
   <p id="ab-carregar-aviso" class="aviso-carregar escondido" role="status"></p>
 </nav>
 <div class="sobreposicao escondido" id="modal-menu"><div class="modal-caixa menu-partida"><h2>Menu da partida</h2><button class="botao-grande" data-fecha>Voltar à mesa</button><button class="botao-menu" data-abre="modal-ajuda">Como jogar</button><button class="botao-menu" data-abre="modal-estilo">Configurações</button><button class="botao-menu sair-menu" id="botao-novo-jogo-topo">Sair da partida</button></div></div>
-<div class="sobreposicao escondido" id="modal-ranking"><div class="modal-caixa modal-dados"><h2>🏆 Mural de ranking</h2><div id="ranking-corpo"></div><button class="botao secundario" id="ranking-limpar" type="button" style="margin-top:10px">Limpar ranking</button><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
-<div class="sobreposicao escondido" id="modal-ultima"><div class="modal-caixa modal-dados"><h2>📝 Última partida</h2><div id="ultima-resumo"></div><div id="ultima-stats"></div><div class="botoes-ultima"><button class="botao secundario" id="ultima-var" type="button">🎥 Ver VAR</button><button class="botao secundario" id="ultima-chat" type="button">💬 Ver sinais</button></div><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
-<div class="sobreposicao escondido" id="modal-creditos"><div class="modal-caixa"><h2>🦆 Créditos</h2><p><b>Truco Patolista</b></p><p>Regras e lógica do jogo: equipe do projeto, em C (pilha, fila, lista e árvore AVL), compilado para WebAssembly.</p><p>Interface e estilo visual: feitos com IA, sem alterar o código do jogo.</p><p>Música de fundo: composição original, sintetizada no próprio navegador.</p><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
+<div class="sobreposicao escondido" id="modal-murais"><div class="modal-caixa menu-partida">
+  <h2>Murais</h2>
+  <button class="botao-menu" data-abre="modal-ranking">Mural de ranking</button>
+  <button class="botao-menu" data-abre="modal-ultima">Última partida</button>
+  <button class="botao secundario" data-fecha>Voltar ao menu</button>
+</div></div>
+<div class="sobreposicao escondido" id="modal-ranking"><div class="modal-caixa modal-dados"><h2>Mural de ranking</h2><div id="ranking-corpo"></div><button class="botao secundario" id="ranking-limpar" type="button" style="margin-top:10px">Limpar ranking</button><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
+<div class="sobreposicao escondido" id="modal-ultima"><div class="modal-caixa modal-dados"><h2>Última partida</h2><div id="ultima-resumo"></div><div id="ultima-stats"></div><div class="botoes-ultima"><button class="botao secundario" id="ultima-var" type="button">Ver VAR</button><button class="botao secundario" id="ultima-chat" type="button">Ver sinais</button></div><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
+<div class="sobreposicao escondido" id="modal-creditos"><div class="modal-caixa"><h2>Créditos</h2><p><b>Truco Patolista</b></p><p>Regras e lógica do jogo: equipe do projeto, em C (pilha, fila, lista e árvore AVL), compilado para WebAssembly.</p><p>Interface e estilo visual: feitos com IA, sem alterar o código do jogo.</p><p>Música de fundo: composição original, sintetizada no próprio navegador.</p><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
 <div class="grito escondido" id="grito"><b></b><i></i></div>
 <canvas id="confete" class="escondido"></canvas>
 

@@ -160,7 +160,6 @@
 
   const overlayPronto = document.getElementById("overlay-pronto");
   const overlayProntoNome = document.getElementById("overlay-pronto-nome");
-  const overlayProntoTexto = document.getElementById("overlay-pronto-texto");
   const botaoConfirmarPronto = document.getElementById("botao-confirmar-pronto");
 
   const overlayNegociacao = document.getElementById("overlay-negociacao");
@@ -269,6 +268,7 @@
       });
     } else {
       elPainelVez.classList.add("escondido");
+      elLequeMao.replaceChildren();
     }
 
     // botoes de acao
@@ -285,12 +285,13 @@
         estado.fase === "negociacao"
           ? estado.negociacao.respondente
           : (jogadorVez ? jogadorVez.nome : "");
-      const neg = estado.negociacao;
-      overlayProntoNome.textContent = alvo;
-      overlayProntoTexto.textContent = neg
-        ? `${neg.pediu} pediu ${neg.nome_pedido}. Entregue o dispositivo a ${alvo} para responder.`
-        : "Confira se o dispositivo está com a pessoa certa antes de revelar as cartas.";
-      botaoConfirmarPronto.textContent = "Sou eu — revelar minha mão";
+      overlayProntoNome.textContent = estado.negociacao
+        ? `${alvo}, responda ao pedido de ${estado.negociacao.nome_pedido}`
+        : `Sua vez, ${alvo}`;
+      const jogador = estado.jogadores.find((j) => j.nome === alvo);
+      botaoConfirmarPronto.querySelector(".dorsos-privados").innerHTML =
+        '<i class="padrao-dorso-grande"></i>'.repeat(jogador.cartas_na_mao);
+
     }
 
     overlayNegociacao.classList.toggle(
@@ -456,7 +457,7 @@
   botaoCorrer.addEventListener("click", () => {
     const n = obterEstado().negociacao;
     if (!registrarAcao("responder", 1)) return;
-    if (n) gritar(n.respondente + " correu!", "🏃💨 fugiu do " + n.nome_pedido.toLowerCase(), "corre", true);
+    if (n) gritar(n.respondente + " correu!", "Fugiu do " + n.nome_pedido.toLowerCase(), "corre", true);
     renderizar();
   });
   botaoAumentar.addEventListener("click", () => { if (registrarAcao("responder", 2)) renderizar(); });
@@ -612,10 +613,11 @@
     irParaCadastro(true);
   });
   botaoNovoJogo.addEventListener("click", sairDaPartida);
-  document.querySelectorAll("[data-sair]").forEach((b) => b.addEventListener("click", sairDaPartida));
   botaoJogarNovamente.addEventListener("click", () => {
+    const nomes = obterEstado().jogadores.map((j) => j.nome);
     wasmExports.motor_reiniciar();
     irParaCadastro();
+    iniciarPartida(nomes);
   });
   document.getElementById("fim-voltar-menu").addEventListener("click", () => {
     wasmExports.motor_reiniciar();
@@ -632,6 +634,10 @@
       erroCadastro.textContent = "Um dos nomes ficou muito longo. Use um nome mais curto.";
       return;
     }
+    iniciarPartida(nomes);
+  });
+
+  function iniciarPartida(nomes) {
     const semente = Date.now() & 0x7fffffff;
     const ok = iniciarMotor(nomes, semente);
     if (!ok) {
@@ -644,7 +650,7 @@
     partidaAtiva = { nomes, semente, acoes: [] };
     salvarPartida(obterEstado());
     abrirMesa(true);
-  });
+  }
 
   function iniciarMotor(nomes, semente) {
     nomes.forEach((nome, i) => escreverNomeNoScratch(i, nome));
@@ -864,7 +870,7 @@
     const G = (t, k, l) => `<div class="grp"><span>${t}</span>${l.map(([v, x]) => op(k, v, x)).join("")}</div>`;
     const C = (t, k, l) => `<div class="grp"><span>${t}</span>${l.map((c, v) => op(k, v, t + " " + (v + 1), c)).join("")}</div>`;
     document.getElementById("perfil-opcoes").innerHTML =
-      `<div class="grp"><span>Personagens prontos</span>${PRONTOS.map(([n], j) => `<button type="button" class="opt" data-pronto="${j}">${n}</button>`).join("")}<button type="button" class="opt" data-sorteio="1">🎲 Sortear</button></div>` +
+      `<div class="grp"><span>Personagens prontos</span>${PRONTOS.map(([n], j) => `<button type="button" class="opt" data-pronto="${j}">${n}</button>`).join("")}<button type="button" class="opt" data-sorteio="1">Sortear</button></div>` +
       G("Corpo", "c", [["f", "Feminino"], ["m", "Masculino"], ["n", "Neutro"]]) + C("Pele", "pele", PELES) +
       G("Cabelo", "hair", [["curto", "Curto"], ["longo", "Longo"], ["black", "Black power"], ["coque", "Coque"], ["trancas", "Tranças"], ["careca", "Careca"]]) + C("Cor do cabelo", "hc", CABS) +
       G("Acessório", "ac", [["nenhum", "Nenhum"], ["bone", "Boné"], ["oculos", "Óculos"], ["bandana", "Bandana"], ["chapeu", "Chapéu"], ["brinco", "Brincos"]]) + C("Roupa", "ro", ROUPAS);
@@ -1139,11 +1145,11 @@
     [[0, 71, 2], [3, 68, 1], [4, 64, 4], [8, 68, 2], [10, 71, 2], [12, 68, 4]],
   ];
   const NIVEIS = [["🎵", .5, "alta"], ["🎶", .2, "baixa"], ["🔕", 0, "desligada"]];
-  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0, musNivel = 0, musIniciada = false;
+  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0, musNivel = 1;
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
   function ctxMus() {
-    try { ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)(); if (ctxSom.state === "suspended") ctxSom.resume(); } catch (_) { return null; }
+    try { ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return null; }
     if (!mus) {
       const c = ctxSom, comp = c.createDynamicsCompressor();
       mus = c.createGain(); mus.gain.value = NIVEIS[musNivel][1]; mus.connect(comp).connect(c.destination);
@@ -1185,9 +1191,15 @@
     while (musProx < c.currentTime + .15) { agendar(c, musPasso, musProx); musProx += PASSO; musPasso = (musPasso + 1) % 256; }
   }
   function ligarMusica() {
-    if (musNivel === 2 || musTimer) return;
+    if (musNivel === 2 || document.hidden) return;
     const c = ctxMus(); if (!c) return;
-    musProx = c.currentTime + .08; musTimer = setInterval(tique, 40);
+    if (c.state !== "running") {
+      c.resume().then(() => { if (c.state === "running") ligarMusica(); }).catch(() => {});
+      return;
+    }
+    if (musTimer) return;
+    musProx = c.currentTime + .08;
+    musTimer = setInterval(tique, 40);
   }
   function pararMusica() { clearInterval(musTimer); musTimer = null; }
   function abaixarMusica() {
@@ -1199,16 +1211,20 @@
     document.getElementById("botao-musica").textContent = "Música " + NIVEIS[musNivel][2];
   }
   function ciclarMusica() {
-    musNivel = (musNivel + 1) % 3; musIniciada = true;
+    musNivel = (musNivel + 1) % 3;
     if (musNivel === 2) pararMusica();
-    else { ctxMus(); mus.gain.cancelScheduledValues(ctxSom.currentTime); mus.gain.setTargetAtTime(NIVEIS[musNivel][1], ctxSom.currentTime, .1); ligarMusica(); }
+    else ligarMusica();
+    if (mus) {
+      mus.gain.cancelScheduledValues(ctxSom.currentTime);
+      mus.gain.setTargetAtTime(NIVEIS[musNivel][1], ctxSom.currentTime, .05);
+    }
     rotulosMusica();
   }
   document.getElementById("botao-musica").addEventListener("click", ciclarMusica);
-  const iniciarMusica = () => { musIniciada = true; ligarMusica(); };
-  document.addEventListener("pointerdown", iniciarMusica, { once: true });
-  document.addEventListener("keydown", iniciarMusica, { once: true });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) pararMusica(); else if (musIniciada) ligarMusica(); });
+  document.addEventListener("click", ligarMusica, true);
+  document.addEventListener("keydown", ligarMusica, true);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pararMusica(); else ligarMusica(); });
+  ligarMusica();
   rotulosMusica();
 
   // Parallax da cena do bar e nomes ao vivo nas placas dos personagens

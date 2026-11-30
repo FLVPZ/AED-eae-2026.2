@@ -504,3 +504,9 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   .barra-acoes { gap: 5px; }
   .barra-acoes .botao { padding: 8px; }
 }
+
+.revelar-mao { width: 100%; background: var(--papel, #fbf4e4); color: var(--tinta); border: 2px solid currentColor; border-radius: 8px; padding: 10px; font: inherit; cursor: pointer; }
+.dorsos-privados { display: flex; justify-content: center; gap: 5px; margin-bottom: 6px; }
+.dorsos-privados i { width: 36px; height: 52px; margin: 0; }
+.resposta-truco { padding: 6px; }
+.resposta-truco h2 { margin: 0; }

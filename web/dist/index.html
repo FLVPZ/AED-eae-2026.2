@@ -512,6 +512,12 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   .barra-acoes .botao { padding: 8px; }
 }
 
+.revelar-mao { width: 100%; background: var(--papel, #fbf4e4); color: var(--tinta); border: 2px solid currentColor; border-radius: 8px; padding: 10px; font: inherit; cursor: pointer; }
+.dorsos-privados { display: flex; justify-content: center; gap: 5px; margin-bottom: 6px; }
+.dorsos-privados i { width: 36px; height: 52px; margin: 0; }
+.resposta-truco { padding: 6px; }
+.resposta-truco h2 { margin: 0; }
+
 </style>
 </head>
 <body class="abertura-ativa">
@@ -559,7 +565,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 <!-- ======================= TELA DE CADASTRO ======================= -->
 <div id="tela-cadastro" class="tela-cadastro escondido">
   <h2>Quem senta na mesa?</h2>
-  <p class="explicacao">Sentem-se em duplas alternadas. Toque no retrato para escolher seu personagem.</p>
   <p id="aviso-nova-partida" class="aviso-carregar escondido">Ao abrir uma nova mesa, ela substitui a partida salva para carregar. As estatísticas anteriores continuam no mural.</p>
   <form id="form-cadastro">
     <div class="campo-dupla">
@@ -579,7 +584,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
       <button type="button" class="botao-perfil" data-i="3" title="Montar personagem"></button><input id="nome-jogador-3" maxlength="29" placeholder="Jogador 4" required autocomplete="off">
     </div>
     <div class="erro-cadastro" id="erro-cadastro"></div>
-    <button class="botao-grande" type="submit">Abrir a mesa 🂠</button>
+    <button class="botao-grande" type="submit">Abrir a mesa</button>
   </form>
   <button class="botao secundario" type="button" id="botao-menu" style="margin-top:8px;width:100%;">← Voltar ao menu</button>
 </div>
@@ -589,9 +594,9 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   <div class="trofeu">🏆</div><div class="podio" id="fim-podio"></div>
   <div class="vencedor" id="fim-vencedor"></div>
   <p id="fim-placar"></p>
-  <button class="botao secundario" data-abre="modal-ranking" type="button">🏆 Ver ranking</button>
+  <button class="botao secundario" data-abre="modal-ranking" type="button">Ver ranking</button>
   <p id="fim-mao-cara"></p>
-  <button class="botao-grande" id="botao-jogar-novamente">Jogar outra partida</button>
+  <button class="botao-grande" id="botao-jogar-novamente">Jogar novamente</button>
   <button class="botao secundario" id="fim-voltar-menu">Voltar ao menu</button>
 </div>
 
@@ -636,40 +641,15 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     <div class="quem" id="quem-joga"></div>
     <div class="leque-mao" id="leque-mao"></div>
   </div>
-</div>
-
-<!-- ======================= BARRA DE ACOES ======================= -->
-<div class="barra-acoes escondido" id="barra-acoes-wrapper">
-  <button class="botao truco" id="botao-truco">Pedir aumento</button>
-  <span style="position:relative;">
-    <button class="botao sinal" id="botao-sinal">🤝 Sinal</button>
-    <div class="popover-sinal escondido" id="popover-sinal">
-      <button class="botao secundario" data-gesto="1" title="Piscar">😉 Piscar</button>
-      <button class="botao secundario" data-gesto="2" title="Sobrancelha">🤨 Sobrancelha</button>
-      <button class="botao secundario" data-gesto="3" title="Tocar na mesa">👆 Mesa</button>
-    </div>
-  </span>
-  <button class="botao" id="botao-chat">💬 Chat de sinais</button>
-  <button class="botao var" id="botao-var">🎥 VAR</button>
-  <button class="botao stats" id="botao-stats">📒 Caderneta</button>
-  <button class="botao" id="abrir-menu-partida" data-abre="modal-menu">☰ Menu</button>
-</div>
-
-<!-- ======================= OVERLAY: PASSE O DISPOSITIVO ======================= -->
-<div class="sobreposicao escondido" id="overlay-pronto">
-  <div class="cartao-overlay">
-    <div class="padrao-dorso-grande"></div>
-    <h2>Passe o dispositivo</h2>
-    <div class="nome-destaque" id="overlay-pronto-nome"></div>
-    <p id="overlay-pronto-texto"></p>
-    <button class="botao-grande" id="botao-confirmar-pronto">Sou eu — revelar minha mão</button>
-    <button class="botao secundario" data-sair type="button">Sair da partida</button>
+  <div class="painel-vez escondido" id="overlay-pronto">
+    <div class="quem" id="overlay-pronto-nome"></div>
+    <button type="button" class="revelar-mao" id="botao-confirmar-pronto">
+      <span class="dorsos-privados" aria-hidden="true"></span>
+      <span>Revelar minha mão</span>
+    </button>
   </div>
-</div>
-
-<!-- ======================= OVERLAY: NEGOCIACAO DE TRUCO ======================= -->
-<div class="sobreposicao escondido" id="overlay-negociacao">
-  <div class="cartao-overlay cartao-negociacao">
+<div class="painel-vez escondido" id="overlay-negociacao">
+  <div class="resposta-truco">
     <h2>Pedido na mesa</h2>
     <p id="negociacao-texto"></p>
     <div id="negociacao-maos" class="negociacao-maos"></div>
@@ -678,20 +658,19 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
       <button class="botao secundario" id="botao-correr">Correr</button>
       <button class="botao truco escondido" id="botao-aumentar">Aumentar</button>
     </div>
-    <button class="botao secundario sair-negociacao" data-sair type="button">Sair da partida</button>
   </div>
 </div>
 
-<div class="sobreposicao escondido" id="modal-chat">
+<div class="painel-vez escondido" id="modal-chat">
   <div class="modal-caixa">
     <div class="modal-fechar-linha"><button class="botao secundario" data-fecha>Fechar ✕</button></div>
-    <h2>💬 Chat de sinais</h2>
+    <h2>Chat de sinais</h2>
     <p>Registro dos sinais enviados na mesa.</p>
     <div id="chat-conteudo"></div>
   </div>
 </div>
 
-<div class="sobreposicao escondido" id="modal-sair">
+<div class="painel-vez escondido" id="modal-sair">
   <div class="cartao-overlay" role="dialog" aria-modal="true" aria-labelledby="sair-titulo">
     <h2 id="sair-titulo">Sair da partida?</h2>
     <p id="sair-texto">O jogo foi salvo automaticamente. Você pode continuar desta rodada pelo menu.</p>
@@ -703,11 +682,31 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   </div>
 </div>
 
+
+</div>
+
+<!-- ======================= BARRA DE ACOES ======================= -->
+<div class="barra-acoes escondido" id="barra-acoes-wrapper">
+  <button class="botao truco" id="botao-truco">Pedir aumento</button>
+  <span style="position:relative;">
+    <button class="botao sinal" id="botao-sinal">Sinal</button>
+    <div class="popover-sinal escondido" id="popover-sinal">
+      <button class="botao secundario" data-gesto="1" title="Piscar">Piscar</button>
+      <button class="botao secundario" data-gesto="2" title="Sobrancelha">Sobrancelha</button>
+      <button class="botao secundario" data-gesto="3" title="Tocar na mesa">Mesa</button>
+    </div>
+  </span>
+  <button class="botao" id="botao-chat">Chat de sinais</button>
+  <button class="botao var" id="botao-var">VAR</button>
+  <button class="botao stats" id="botao-stats">Caderneta</button>
+  <button class="botao" id="abrir-menu-partida" data-abre="modal-menu">Menu</button>
+</div>
+
 <!-- ======================= MODAL: VAR ======================= -->
 <div class="sobreposicao escondido" id="modal-var">
   <div class="modal-caixa">
     <div class="modal-fechar-linha"><button class="botao secundario" id="var-fechar">Fechar ✕</button></div>
-    <h2>🎥 VAR do Bar — histórico da partida</h2>
+    <h2>VAR do Bar — histórico da partida</h2>
     <div id="var-conteudo"></div>
     <div class="controle-var">
       <button class="botao secundario" id="var-anterior">⟵ Anterior</button>
@@ -721,7 +720,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 <div class="sobreposicao escondido" id="modal-stats">
   <div class="modal-caixa">
     <div class="modal-fechar-linha"><button class="botao secundario" id="stats-fechar">Fechar ✕</button></div>
-    <h2>📒 Caderneta do Bar</h2>
+    <h2>Caderneta do Bar</h2>
     <div id="stats-conteudo"></div>
   </div>
 </div>
@@ -734,7 +733,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     <p>A primeira dupla a marcar <b>12 pontos</b> vence. Os parceiros sentam frente a frente e compartilham o placar.</p>
     <h3>Da mão à primeira jogada</h3>
     <p>Cada pessoa recebe três cartas. A carta virada na mesa, a <b>vira</b>, define quais cartas serão as mais fortes desta mão.</p>
-    <p>Passe o dispositivo para quem a tela indicar. Confirme seu nome para ver suas cartas. Clique em uma carta ou arraste-a até a mesa. Cada pessoa joga uma carta por rodada.</p>
+    <p>Passe o dispositivo para quem a tela indicar. Toque nas cartas viradas para revelar sua mão. Clique em uma carta ou arraste-a até a mesa. Cada pessoa joga uma carta por rodada.</p>
     <h3>Força das cartas</h3>
     <p>Leia da mais fraca para a mais forte. Entre cartas comuns, só o valor decide.</p>
     <div class="forca-linha" id="forca-cartas"></div>
@@ -753,19 +752,25 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 </div>
 
 <div class="sobreposicao escondido" id="modal-perfil"><div class="modal-caixa"><h2 id="perfil-titulo">Personagem</h2><div id="perfil-preview"></div><div id="perfil-opcoes"></div><button class="botao-grande" id="perfil-ok" type="button">Pronto</button></div></div>
-<div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><h3>Som</h3><div class="grp"><button class="opt" id="botao-som">Efeitos ligados</button><button class="opt" id="botao-musica">Música</button></div><div id="estilo-opcoes"></div><details class="dados-menu"><summary>Histórico e estatísticas</summary><button class="opt" data-abre="modal-ranking">Mural de ranking</button> <button class="opt" data-abre="modal-ultima">Última partida</button></details><button class="botao-grande" id="estilo-ok">Pronto</button></div></div>
+<div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><h3>Som</h3><div class="grp"><button class="opt" id="botao-som">Efeitos ligados</button><button class="opt" id="botao-musica">Música</button></div><div id="estilo-opcoes"></div><button class="opt" data-abre="modal-creditos">Créditos</button><button class="botao-grande" id="estilo-ok">Pronto</button></div></div>
 <nav class="abertura" id="abertura" aria-label="Menu inicial">
   <button class="botao-grande" id="ab-jogar">Novo jogo</button>
   <button class="botao-menu" id="ab-carregar" disabled>Continuar jogo</button>
+  <button class="botao-menu" data-abre="modal-murais">Murais</button>
   <button class="botao-menu" data-abre="modal-ajuda">Como jogar</button>
   <button class="botao-menu" data-abre="modal-estilo">Configurações</button>
-  <button class="botao-menu" data-abre="modal-creditos">Créditos</button>
   <p id="ab-carregar-aviso" class="aviso-carregar escondido" role="status"></p>
 </nav>
 <div class="sobreposicao escondido" id="modal-menu"><div class="modal-caixa menu-partida"><h2>Menu da partida</h2><button class="botao-grande" data-fecha>Voltar à mesa</button><button class="botao-menu" data-abre="modal-ajuda">Como jogar</button><button class="botao-menu" data-abre="modal-estilo">Configurações</button><button class="botao-menu sair-menu" id="botao-novo-jogo-topo">Sair da partida</button></div></div>
-<div class="sobreposicao escondido" id="modal-ranking"><div class="modal-caixa modal-dados"><h2>🏆 Mural de ranking</h2><div id="ranking-corpo"></div><button class="botao secundario" id="ranking-limpar" type="button" style="margin-top:10px">Limpar ranking</button><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
-<div class="sobreposicao escondido" id="modal-ultima"><div class="modal-caixa modal-dados"><h2>📝 Última partida</h2><div id="ultima-resumo"></div><div id="ultima-stats"></div><div class="botoes-ultima"><button class="botao secundario" id="ultima-var" type="button">🎥 Ver VAR</button><button class="botao secundario" id="ultima-chat" type="button">💬 Ver sinais</button></div><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
-<div class="sobreposicao escondido" id="modal-creditos"><div class="modal-caixa"><h2>🦆 Créditos</h2><p><b>Truco Patolista</b></p><p>Regras e lógica do jogo: equipe do projeto, em C (pilha, fila, lista e árvore AVL), compilado para WebAssembly.</p><p>Interface e estilo visual: feitos com IA, sem alterar o código do jogo.</p><p>Música de fundo: composição original, sintetizada no próprio navegador.</p><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
+<div class="sobreposicao escondido" id="modal-murais"><div class="modal-caixa menu-partida">
+  <h2>Murais</h2>
+  <button class="botao-menu" data-abre="modal-ranking">Mural de ranking</button>
+  <button class="botao-menu" data-abre="modal-ultima">Última partida</button>
+  <button class="botao secundario" data-fecha>Voltar ao menu</button>
+</div></div>
+<div class="sobreposicao escondido" id="modal-ranking"><div class="modal-caixa modal-dados"><h2>Mural de ranking</h2><div id="ranking-corpo"></div><button class="botao secundario" id="ranking-limpar" type="button" style="margin-top:10px">Limpar ranking</button><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
+<div class="sobreposicao escondido" id="modal-ultima"><div class="modal-caixa modal-dados"><h2>Última partida</h2><div id="ultima-resumo"></div><div id="ultima-stats"></div><div class="botoes-ultima"><button class="botao secundario" id="ultima-var" type="button">Ver VAR</button><button class="botao secundario" id="ultima-chat" type="button">Ver sinais</button></div><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
+<div class="sobreposicao escondido" id="modal-creditos"><div class="modal-caixa"><h2>Créditos</h2><p><b>Truco Patolista</b></p><p>Regras e lógica do jogo: equipe do projeto, em C (pilha, fila, lista e árvore AVL), compilado para WebAssembly.</p><p>Interface e estilo visual: feitos com IA, sem alterar o código do jogo.</p><p>Música de fundo: composição original, sintetizada no próprio navegador.</p><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
 <div class="grito escondido" id="grito"><b></b><i></i></div>
 <canvas id="confete" class="escondido"></canvas>
 
@@ -933,7 +938,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 
   const overlayPronto = document.getElementById("overlay-pronto");
   const overlayProntoNome = document.getElementById("overlay-pronto-nome");
-  const overlayProntoTexto = document.getElementById("overlay-pronto-texto");
   const botaoConfirmarPronto = document.getElementById("botao-confirmar-pronto");
 
   const overlayNegociacao = document.getElementById("overlay-negociacao");
@@ -1042,6 +1046,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
       });
     } else {
       elPainelVez.classList.add("escondido");
+      elLequeMao.replaceChildren();
     }
 
     // botoes de acao
@@ -1058,12 +1063,13 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
         estado.fase === "negociacao"
           ? estado.negociacao.respondente
           : (jogadorVez ? jogadorVez.nome : "");
-      const neg = estado.negociacao;
-      overlayProntoNome.textContent = alvo;
-      overlayProntoTexto.textContent = neg
-        ? `${neg.pediu} pediu ${neg.nome_pedido}. Entregue o dispositivo a ${alvo} para responder.`
-        : "Confira se o dispositivo está com a pessoa certa antes de revelar as cartas.";
-      botaoConfirmarPronto.textContent = "Sou eu — revelar minha mão";
+      overlayProntoNome.textContent = estado.negociacao
+        ? `${alvo}, responda ao pedido de ${estado.negociacao.nome_pedido}`
+        : `Sua vez, ${alvo}`;
+      const jogador = estado.jogadores.find((j) => j.nome === alvo);
+      botaoConfirmarPronto.querySelector(".dorsos-privados").innerHTML =
+        '<i class="padrao-dorso-grande"></i>'.repeat(jogador.cartas_na_mao);
+
     }
 
     overlayNegociacao.classList.toggle(
@@ -1229,7 +1235,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   botaoCorrer.addEventListener("click", () => {
     const n = obterEstado().negociacao;
     if (!registrarAcao("responder", 1)) return;
-    if (n) gritar(n.respondente + " correu!", "🏃💨 fugiu do " + n.nome_pedido.toLowerCase(), "corre", true);
+    if (n) gritar(n.respondente + " correu!", "Fugiu do " + n.nome_pedido.toLowerCase(), "corre", true);
     renderizar();
   });
   botaoAumentar.addEventListener("click", () => { if (registrarAcao("responder", 2)) renderizar(); });
@@ -1385,10 +1391,11 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     irParaCadastro(true);
   });
   botaoNovoJogo.addEventListener("click", sairDaPartida);
-  document.querySelectorAll("[data-sair]").forEach((b) => b.addEventListener("click", sairDaPartida));
   botaoJogarNovamente.addEventListener("click", () => {
+    const nomes = obterEstado().jogadores.map((j) => j.nome);
     wasmExports.motor_reiniciar();
     irParaCadastro();
+    iniciarPartida(nomes);
   });
   document.getElementById("fim-voltar-menu").addEventListener("click", () => {
     wasmExports.motor_reiniciar();
@@ -1405,6 +1412,10 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
       erroCadastro.textContent = "Um dos nomes ficou muito longo. Use um nome mais curto.";
       return;
     }
+    iniciarPartida(nomes);
+  });
+
+  function iniciarPartida(nomes) {
     const semente = Date.now() & 0x7fffffff;
     const ok = iniciarMotor(nomes, semente);
     if (!ok) {
@@ -1417,7 +1428,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     partidaAtiva = { nomes, semente, acoes: [] };
     salvarPartida(obterEstado());
     abrirMesa(true);
-  });
+  }
 
   function iniciarMotor(nomes, semente) {
     nomes.forEach((nome, i) => escreverNomeNoScratch(i, nome));
@@ -1637,7 +1648,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     const G = (t, k, l) => `<div class="grp"><span>${t}</span>${l.map(([v, x]) => op(k, v, x)).join("")}</div>`;
     const C = (t, k, l) => `<div class="grp"><span>${t}</span>${l.map((c, v) => op(k, v, t + " " + (v + 1), c)).join("")}</div>`;
     document.getElementById("perfil-opcoes").innerHTML =
-      `<div class="grp"><span>Personagens prontos</span>${PRONTOS.map(([n], j) => `<button type="button" class="opt" data-pronto="${j}">${n}</button>`).join("")}<button type="button" class="opt" data-sorteio="1">🎲 Sortear</button></div>` +
+      `<div class="grp"><span>Personagens prontos</span>${PRONTOS.map(([n], j) => `<button type="button" class="opt" data-pronto="${j}">${n}</button>`).join("")}<button type="button" class="opt" data-sorteio="1">Sortear</button></div>` +
       G("Corpo", "c", [["f", "Feminino"], ["m", "Masculino"], ["n", "Neutro"]]) + C("Pele", "pele", PELES) +
       G("Cabelo", "hair", [["curto", "Curto"], ["longo", "Longo"], ["black", "Black power"], ["coque", "Coque"], ["trancas", "Tranças"], ["careca", "Careca"]]) + C("Cor do cabelo", "hc", CABS) +
       G("Acessório", "ac", [["nenhum", "Nenhum"], ["bone", "Boné"], ["oculos", "Óculos"], ["bandana", "Bandana"], ["chapeu", "Chapéu"], ["brinco", "Brincos"]]) + C("Roupa", "ro", ROUPAS);
@@ -1912,11 +1923,11 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     [[0, 71, 2], [3, 68, 1], [4, 64, 4], [8, 68, 2], [10, 71, 2], [12, 68, 4]],
   ];
   const NIVEIS = [["🎵", .5, "alta"], ["🎶", .2, "baixa"], ["🔕", 0, "desligada"]];
-  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0, musNivel = 0, musIniciada = false;
+  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0, musNivel = 1;
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
   function ctxMus() {
-    try { ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)(); if (ctxSom.state === "suspended") ctxSom.resume(); } catch (_) { return null; }
+    try { ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return null; }
     if (!mus) {
       const c = ctxSom, comp = c.createDynamicsCompressor();
       mus = c.createGain(); mus.gain.value = NIVEIS[musNivel][1]; mus.connect(comp).connect(c.destination);
@@ -1958,9 +1969,15 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     while (musProx < c.currentTime + .15) { agendar(c, musPasso, musProx); musProx += PASSO; musPasso = (musPasso + 1) % 256; }
   }
   function ligarMusica() {
-    if (musNivel === 2 || musTimer) return;
+    if (musNivel === 2 || document.hidden) return;
     const c = ctxMus(); if (!c) return;
-    musProx = c.currentTime + .08; musTimer = setInterval(tique, 40);
+    if (c.state !== "running") {
+      c.resume().then(() => { if (c.state === "running") ligarMusica(); }).catch(() => {});
+      return;
+    }
+    if (musTimer) return;
+    musProx = c.currentTime + .08;
+    musTimer = setInterval(tique, 40);
   }
   function pararMusica() { clearInterval(musTimer); musTimer = null; }
   function abaixarMusica() {
@@ -1972,16 +1989,20 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     document.getElementById("botao-musica").textContent = "Música " + NIVEIS[musNivel][2];
   }
   function ciclarMusica() {
-    musNivel = (musNivel + 1) % 3; musIniciada = true;
+    musNivel = (musNivel + 1) % 3;
     if (musNivel === 2) pararMusica();
-    else { ctxMus(); mus.gain.cancelScheduledValues(ctxSom.currentTime); mus.gain.setTargetAtTime(NIVEIS[musNivel][1], ctxSom.currentTime, .1); ligarMusica(); }
+    else ligarMusica();
+    if (mus) {
+      mus.gain.cancelScheduledValues(ctxSom.currentTime);
+      mus.gain.setTargetAtTime(NIVEIS[musNivel][1], ctxSom.currentTime, .05);
+    }
     rotulosMusica();
   }
   document.getElementById("botao-musica").addEventListener("click", ciclarMusica);
-  const iniciarMusica = () => { musIniciada = true; ligarMusica(); };
-  document.addEventListener("pointerdown", iniciarMusica, { once: true });
-  document.addEventListener("keydown", iniciarMusica, { once: true });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) pararMusica(); else if (musIniciada) ligarMusica(); });
+  document.addEventListener("click", ligarMusica, true);
+  document.addEventListener("keydown", ligarMusica, true);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pararMusica(); else ligarMusica(); });
+  ligarMusica();
   rotulosMusica();
 
   // Parallax da cena do bar e nomes ao vivo nas placas dos personagens

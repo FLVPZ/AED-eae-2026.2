@@ -9,7 +9,7 @@ A interface de navegador utiliza o código C compilado para WebAssembly. A vers�
 1. No [GitHub](https://github.com/FLVPZ/AED-eae-2026.2), selecione **main** e clique em **Code → Download ZIP**.
 2. Extraia o ZIP baixado (**Extrair Tudo**, no Windows).
 3. Na pasta extraída, abra **`web/dist/index.html`** no Chrome ou Edge.
-4. No menu, clique em **Novo jogo**, informe os quatro nomes e escolha **Abrir a mesa**. Confirme o jogador indicado para revelar a mão e clique na carta ou arraste-a até a mesa.
+4. No menu, clique em **Novo jogo**, informe os quatro nomes e escolha **Abrir a mesa**. Toque nas cartas viradas para revelar sua mão e clique na carta ou arraste-a até a mesa.
 
 **Não precisa instalar Dev-C++ nem compilar.** Após baixar, o jogo funciona offline. Abra o arquivo extraído no computador; a página do arquivo no GitHub mostra o código.
 
@@ -17,7 +17,7 @@ Jogadores 1 e 3 são parceiros; jogadores 2 e 4 formam a outra dupla. O **Chat d
 
 ## Dados e estatísticas
 
-- **Navegador:** o jogo salva automaticamente após cada ação. No menu, escolha **Continuar jogo** para continuar da mesma rodada e jogada, ou **Novo jogo** para começar outra. Há um único save: abrir uma nova mesa substitui o anterior. **Última partida** mostra placar, caderneta, VAR e sinais; o **Mural de ranking** acumula os contadores por jogador. Partidas interrompidas não somam vitórias nem partidas concluídas. Os dados persistem no mesmo navegador se ele permitir armazenamento local.
+- **Navegador:** o jogo salva automaticamente após cada ação. No menu, escolha **Continuar jogo** para continuar da mesma rodada e jogada, ou **Novo jogo** para começar outra. Há um único save: abrir uma nova mesa substitui o anterior. Em **Murais**, **Última partida** mostra placar, caderneta, VAR e sinais; o **Mural de ranking** acumula os contadores por jogador. Partidas interrompidas não somam vitórias nem partidas concluídas. Os dados persistem no mesmo navegador se ele permitir armazenamento local.
 - **Terminal:** `caderneta.txt` guarda os contadores por jogador; `historico.txt` registra participantes, negociações, rodadas e resultados. Pedidos e respostas são salvos na hora; resultados, ao fim da mão.
 - **Taxa de fuga:** `corridos / recebidos × 100`. Sem pedidos recebidos, a interface informa essa condição.
 
