@@ -9,15 +9,15 @@ A interface de navegador utiliza o código C compilado para WebAssembly. A vers�
 1. No [GitHub](https://github.com/FLVPZ/AED-eae-2026.2), selecione **main** e clique em **Code → Download ZIP**.
 2. Extraia o ZIP baixado (**Extrair Tudo**, no Windows).
 3. Na pasta extraída, abra **`web/dist/index.html`** no Chrome ou Edge.
-4. Informe os quatro nomes e clique em **Abrir a mesa**. Confirme o jogador indicado para revelar a mão e clique na carta que deseja jogar.
+4. No menu, clique em **Jogar**, informe os quatro nomes e escolha **Abrir a mesa**. Confirme o jogador indicado para revelar a mão e clique na carta que deseja jogar.
 
 **Não precisa instalar Dev-C++ nem compilar.** Após baixar, o jogo funciona offline. Abra o arquivo extraído no computador; a página do arquivo no GitHub mostra o código.
 
-Jogadores 1 e 3 são parceiros; jogadores 2 e 4 formam a outra dupla. Use os botões de **truco**, **sinal**, **VAR**, **caderneta** e **ajuda** durante a partida. Clique em **Continuar** após os resultados e passe o dispositivo ao próximo jogador.
+Jogadores 1 e 3 são parceiros; jogadores 2 e 4 formam a outra dupla. O **Chat de sinais** mostra os sinais enviados na mesa. Quando alguém pede truco, a dupla que responde pode consultar suas cartas antes de decidir. A mesa fica visível até clicar em **Continuar**.
 
 ## Dados e estatísticas
 
-- **Navegador:** os dados ficam na sessão. Recarregar a página ou iniciar **Novo jogo** reinicia a partida e a caderneta.
+- **Navegador:** **Última partida** guarda o placar, a caderneta, o VAR e os sinais, mesmo se você sair antes de terminar. O **Mural de ranking** acumula os contadores por jogador; uma partida interrompida não dá vitória nem conta como concluída. Os dados ficam neste navegador, se ele permitir armazenamento local. A partida não é retomada ao reabrir.
 - **Terminal:** `caderneta.txt` guarda os contadores por jogador; `historico.txt` registra participantes, negociações, rodadas e resultados. Pedidos e respostas são salvos na hora; resultados, ao fim da mão.
 - **Taxa de fuga:** `corridos / recebidos × 100`. Sem pedidos recebidos, a interface informa essa condição.
 
