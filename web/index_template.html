@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Truco Patolista</title>
+<title>Bar do Pato</title>
 <style>
 __CSS__
 </style>
@@ -22,7 +22,6 @@ __CSS__
 <rect x="380" y="40" width="240" height="10" fill="#fff"/><ellipse cx="500" cy="60" rx="170" ry="26" fill="#fff4b8" opacity=".25"/>
 <rect y="255" width="1000" height="120" fill="url(#az)"/><rect y="375" width="1000" height="225" fill="url(#lad)"/>
 <polygon points="0,375 330,375 150,600 0,600" fill="url(#luz)"/>
-<g transform="translate(518 73)"><rect x="-66" y="-11" width="132" height="23" rx="4" fill="#523521" stroke="#ffd669"/><text y="5" text-anchor="middle" fill="#fff2b0" font-family="Georgia,serif" font-size="13" font-weight="bold">BAR DO PATO 🦆</text></g>
 <rect x="470" y="110" width="96" height="70" rx="6" fill="#cfd3d6"/><rect x="478" y="118" width="80" height="54" fill="#1d2a2f"/><path d="M500 110L480 85M540 110L560 85" stroke="#555" stroke-width="3"/>
 <rect x="610" y="110" width="34" height="26" fill="#3d8f9c"/><rect x="654" y="110" width="26" height="26" fill="#d9a014"/><rect x="690" y="116" width="30" height="22" fill="#c0392b"/>
 <g transform="translate(870 130)"><circle r="54" fill="none" stroke="#6b4a30" stroke-width="3"/><g class="gira" fill="#4a3322"><ellipse cy="-28" rx="9" ry="28"/><ellipse cy="28" rx="9" ry="28"/><ellipse cx="-28" rx="28" ry="9"/><ellipse cx="28" rx="28" ry="9"/></g><circle r="8" fill="#2b1d12"/></g>
@@ -41,11 +40,13 @@ __CSS__
 <rect x="420" y="486" width="30" height="20" fill="#3d63c9" transform="rotate(-12 435 496)"/><rect x="456" y="492" width="30" height="20" fill="#3d63c9" transform="rotate(10 471 502)"/>
 <rect x="520" y="476" width="22" height="30" rx="4" fill="#e5412a"/>
 
+<g id="nomes-menu"><g transform="translate(235 440)"><rect x="-49" y="-13" width="98" height="24" rx="5" fill="#fbf4e4" stroke="#272018" stroke-width="2"/><text text-anchor="middle" y="4" fill="#272018" font-size="12" font-weight="700">Jogador 1</text></g><g transform="translate(345 425)"><rect x="-49" y="-13" width="98" height="24" rx="5" fill="#fbf4e4" stroke="#272018" stroke-width="2"/><text text-anchor="middle" y="4" fill="#272018" font-size="12" font-weight="700">Jogador 2</text></g><g transform="translate(455 425)"><rect x="-49" y="-13" width="98" height="24" rx="5" fill="#fbf4e4" stroke="#272018" stroke-width="2"/><text text-anchor="middle" y="4" fill="#272018" font-size="12" font-weight="700">Jogador 3</text></g><g transform="translate(565 440)"><rect x="-49" y="-13" width="98" height="24" rx="5" fill="#fbf4e4" stroke="#272018" stroke-width="2"/><text text-anchor="middle" y="4" fill="#272018" font-size="12" font-weight="700">Jogador 4</text></g></g>
 </svg>
 </div>
 
 <div class="topo-bar">
-  <h1 class="logo-bar">Truco Patolista</h1>
+  <h1 class="logo-bar">Bar do Pato 🦆</h1>
+  <p class="subtitulo-bar">Truco paulista em duplas. Quem fizer 12 pontos primeiro vence.</p>
 </div>
 
 <div id="carregando" style="text-align:center;padding:30px;">Montando a mesa…</div>
@@ -149,26 +150,7 @@ __CSS__
   </div>
 </div>
 
-<div class="painel-vez escondido" id="modal-chat">
-  <div class="modal-caixa">
-    <div class="modal-fechar-linha"><button class="botao secundario" data-fecha>Fechar ✕</button></div>
-    <h2>Chat de sinais</h2>
-    <p>Registro dos sinais enviados na mesa.</p>
-    <div id="chat-conteudo"></div>
-  </div>
-</div>
 
-<div class="painel-vez escondido" id="modal-sair">
-  <div class="cartao-overlay" role="dialog" aria-modal="true" aria-labelledby="sair-titulo">
-    <h2 id="sair-titulo">Sair da partida?</h2>
-    <p id="sair-texto">O jogo foi salvo automaticamente. Você pode continuar desta rodada pelo menu.</p>
-    <p id="sair-aviso" role="status"></p>
-    <div class="botoes-sair">
-      <button class="botao secundario" id="sair-confirmar" type="button">Voltar ao menu</button>
-      <button class="botao secundario" id="sair-cancelar" type="button">Voltar à mesa</button>
-    </div>
-  </div>
-</div>
 
 
 </div>
@@ -188,6 +170,15 @@ __CSS__
   <button class="botao var" id="botao-var">VAR</button>
   <button class="botao stats" id="botao-stats">Caderneta</button>
   <button class="botao" id="abrir-menu-partida" data-abre="modal-menu">Menu</button>
+</div>
+
+<div class="sobreposicao escondido" id="modal-chat">
+  <div class="modal-caixa">
+    <div class="modal-fechar-linha"><button class="botao secundario" data-fecha>Fechar ✕</button></div>
+    <h2>Chat de sinais</h2>
+    <p>Registro dos sinais enviados na mesa.</p>
+    <div id="chat-conteudo"></div>
+  </div>
 </div>
 
 <!-- ======================= MODAL: VAR ======================= -->
@@ -240,11 +231,7 @@ __CSS__
 </div>
 
 <div class="sobreposicao escondido" id="modal-perfil"><div class="modal-caixa"><h2 id="perfil-titulo">Personagem</h2><div id="perfil-preview"></div><div id="perfil-opcoes"></div><button class="botao-grande" id="perfil-ok" type="button">Pronto</button></div></div>
-<div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><h3>Som</h3><div class="grp"><button class="opt" id="botao-som">Efeitos ligados</button><button class="opt" id="botao-musica">Música</button></div><div class="grp">
-  <label for="trilha-mp3">Trilha personalizada</label>
-  <input id="trilha-mp3" type="file" accept=".mp3,audio/mpeg" multiple>
-  <p id="trilha-status" role="status"></p>
-</div><div id="estilo-opcoes"></div><button class="opt" data-abre="modal-creditos">Créditos</button><button class="botao-grande" id="estilo-ok">Pronto</button></div></div>
+<div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><h3>Som</h3><div class="grp"><button class="opt" id="botao-som">Efeitos ligados</button><button class="opt" id="botao-musica">Música</button></div><div id="estilo-opcoes"></div><button class="botao-grande" id="estilo-ok">Pronto</button><button class="botao-menu creditos-menu" data-abre="modal-creditos">Créditos 🦆</button></div></div>
 <nav class="abertura" id="abertura" aria-label="Menu inicial">
   <button class="botao-grande" id="ab-jogar">Novo jogo</button>
   <button class="botao-menu" id="ab-carregar" disabled>Continuar jogo</button>
@@ -262,7 +249,7 @@ __CSS__
 </div></div>
 <div class="sobreposicao escondido" id="modal-ranking"><div class="modal-caixa modal-dados"><h2>Mural de ranking</h2><div id="ranking-corpo"></div><button class="botao secundario" id="ranking-limpar" type="button" style="margin-top:10px">Limpar ranking</button><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
 <div class="sobreposicao escondido" id="modal-ultima"><div class="modal-caixa modal-dados"><h2>Última partida</h2><div id="ultima-resumo"></div><div id="ultima-stats"></div><div class="botoes-ultima"><button class="botao secundario" id="ultima-var" type="button">Ver VAR</button><button class="botao secundario" id="ultima-chat" type="button">Ver sinais</button></div><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
-<div class="sobreposicao escondido" id="modal-creditos"><div class="modal-caixa"><h2>Créditos</h2><p><b>Truco Patolista</b></p><p>Regras e lógica do jogo: equipe do projeto, em C (pilha, fila, lista e árvore AVL), compilado para WebAssembly.</p><p>Interface e estilo visual: feitos com IA, sem alterar o código do jogo.</p><p>Trilha padrão sintetizada no próprio navegador. É possível carregar faixas locais em Configurações.</p><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
+<div class="sobreposicao escondido" id="modal-creditos"><div class="modal-caixa"><h2>Créditos</h2><p><b>Bar do Pato</b></p><p>Regras e lógica do jogo: equipe do projeto, em C (pilha, fila, lista e árvore AVL), compilado para WebAssembly.</p><p>Interface e estilo visual: feitos com IA, sem alterar o código do jogo.</p><p>Trilha padrão sintetizada no próprio navegador.</p><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
 <div class="grito escondido" id="grito"><b></b><i></i></div>
 <canvas id="confete" class="escondido"></canvas>
 

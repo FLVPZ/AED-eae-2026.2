@@ -590,31 +590,12 @@
     erroCadastro.textContent = "";
     atualizarMenuSave();
   }
-  const modalSair = document.getElementById("modal-sair");
-  const sairConfirmar = document.getElementById("sair-confirmar");
-  let botaoDeSaida = null;
-  function sairDaPartida() {
-    botaoDeSaida = document.activeElement;
-    document.getElementById("sair-aviso").textContent = armazenamentoDisponivel ? "" :
-      "O navegador bloqueou o armazenamento. O registro só fica disponível até fechar ou recarregar esta aba.";
-    document.getElementById("sair-texto").textContent = armazenamentoDisponivel
-      ? "O jogo foi salvo automaticamente. Você pode continuar desta rodada pelo menu."
-      : "Você ainda pode voltar ao menu e carregar a partida nesta aba.";
-    modalSair.classList.remove("escondido");
-    sairConfirmar.focus();
-  }
-  document.getElementById("sair-cancelar").addEventListener("click", () => {
-    modalSair.classList.add("escondido");
-    botaoDeSaida?.focus();
-  });
-  sairConfirmar.addEventListener("click", () => {
-    modalSair.classList.add("escondido");
+  botaoNovoJogo.addEventListener("click", () => {
     document.getElementById("modal-menu").classList.add("escondido");
     wasmExports.motor_reiniciar();
     partidaAtiva = null;
     irParaCadastro(true);
   });
-  botaoNovoJogo.addEventListener("click", sairDaPartida);
   botaoJogarNovamente.addEventListener("click", () => {
     const nomes = obterEstado().jogadores.map((j) => j.nome);
     wasmExports.motor_reiniciar();
@@ -961,6 +942,7 @@
     dadosBar.ultima = {
       mao: estado.mao, rodada: estado.rodada, placar: [estado.placar1, estado.placar2],
       duplaVencedora: estado.fim?.dupla_vencedora ?? null,
+      nomes: estado.jogadores.map((j) => j.nome),
       duplas: [nomeDaDupla(estado, 1), nomeDaDupla(estado, 2)],
       stats: obterStats().map((p) => ({
         ...p,
@@ -981,6 +963,14 @@
   const avisoCarregar = document.getElementById("ab-carregar-aviso");
   function atualizarMenuSave() {
     const ultima = dadosBar.ultima;
+    const duplas = (ultima?.duplas || []).map((dupla) => dupla.split(" + "));
+    const nomes = ultima?.nomes || ultima?.retomada?.nomes ||
+      [duplas[0]?.[0], duplas[1]?.[0], duplas[0]?.[1], duplas[1]?.[1]];
+    document.querySelectorAll("#nomes-menu text").forEach((placa, i) => {
+      const nome = nomes[i] || `Jogador ${i + 1}`;
+      placa.textContent = nome.length > 12 ? nome.slice(0, 11) + "…" : nome;
+      placa.setAttribute("aria-label", nome);
+    });
     const temSave = !!ultima?.retomada;
     botaoCarregar.disabled = !temSave;
     document.getElementById("aviso-nova-partida").classList.toggle("escondido", !temSave);
@@ -1147,7 +1137,7 @@
     [[0, 71, 2], [3, 68, 1], [4, 64, 4], [8, 68, 2], [10, 71, 2], [12, 68, 4]],
   ];
   const NIVEIS = [["🎵", .5, "alta"], ["🎶", .2, "baixa"], ["🔕", 0, "desligada"]];
-  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0, musNivel = 1;
+  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0, musNivel = 0;
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
   function ctxMus() {
@@ -1217,7 +1207,6 @@
   const playlists = new Map();
   const proximaFaixa = new Map();
   let grupoTrilha = "menu";
-  let arquivosSelecionados = [];
   let vitoriaTerminou = false;
 
   function trilhaDaMesa(estado) {
@@ -1294,23 +1283,6 @@
     playerTrilha.load();
     atualizarVolume();
   });
-  const seletorTrilha = document.getElementById("trilha-mp3");
-  const statusTrilha = document.getElementById("trilha-status");
-  seletorTrilha.addEventListener("change", () => {
-    const mp3s = Array.from(seletorTrilha.files).filter((arquivo) => GRUPOS_TRILHA.test(arquivo.name));
-    if (!mp3s.length) {
-      statusTrilha.textContent = "Escolha MP3 com nomes como menu_1.mp3 ou partida_1.mp3.";
-      return;
-    }
-    const anteriores = arquivosSelecionados;
-    arquivosSelecionados = mp3s.map((arquivo) => ({
-      nome: arquivo.name, url: URL.createObjectURL(arquivo),
-    }));
-    configurarTrilhas(arquivosSelecionados);
-    anteriores.forEach(({ url }) => URL.revokeObjectURL(url));
-    statusTrilha.textContent = `${mp3s.length} faixa(s) carregada(s).`;
-  });
-
   const botaoMusica = document.getElementById("botao-musica");
   function rotulosMusica() {
     botaoMusica.textContent = "Música " + NIVEIS[musNivel][2];

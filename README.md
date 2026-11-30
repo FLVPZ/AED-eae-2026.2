@@ -1,4 +1,4 @@
-# Truco Patolista
+# Bar do Pato
 
 Projeto de Algoritmos e Estrutura de Dados do SENAI CIMATEC, semestre 2026.2. Jogo de Truco Paulista em C: quatro jogadores, duas duplas e meta de 12 pontos, com baralho de 40 cartas, vira, manilhas e pedidos de truco, seis e doze.
 
@@ -15,23 +15,7 @@ A interface de navegador utiliza o código C compilado para WebAssembly. A vers�
 
 Jogadores 1 e 3 são parceiros; jogadores 2 e 4 formam a outra dupla. O **Chat de sinais** mostra os sinais enviados na mesa. Quando alguém pede truco, somente a próxima pessoa da mesa pode consultar a própria mão antes de decidir. A mesa fica visível até clicar em **Continuar**.
 
-## Trilha personalizada
-
-Em **Configurações → Trilha personalizada**, selecione os MP3 juntos. O jogo
-reconhece os prefixos abaixo seguidos de um número, como `menu_1.mp3` e
-`menu_2.mp3`. As faixas tocam na ordem numérica e mudam com a situação da mesa.
-
-| Prefixo | Quando toca |
-| --- | --- |
-| `menu` | No menu e na configuração de uma partida. |
-| `partida` | Durante a partida, com a mão valendo 1 ponto. |
-| `pediramtruco` | Enquanto um pedido de truco, seis ou doze aguarda resposta. |
-| `trucode3`, `trucode6`, `trucode12` | Enquanto a mão vale 3, 6 ou 12 pontos após o aceite. |
-| `fimdejogo` | Na tela de vitória. |
-
-O volume inicial é baixo. O navegador pode esperar o primeiro clique ou toque
-para liberar o som. Na versão com seleção manual, escolha os arquivos novamente
-ao reabrir o jogo.
+A música começa no volume alto e pode ser ajustada em **Configurações**. Se o navegador aguardar interação, clique no jogo para liberar o áudio.
 
 ## Dados e estatísticas
 
@@ -167,4 +151,3 @@ A terceira entrega fecha as contas do bar, com caderneta, estatísticas, dados s
 - [x] Preparar o relatório com a participação de cada integrante.
 
 </details>
-
