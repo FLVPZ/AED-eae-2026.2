@@ -150,6 +150,9 @@
   const botaoTruco = document.getElementById("botao-truco");
   const botaoSinal = document.getElementById("botao-sinal");
   const popoverSinal = document.getElementById("popover-sinal");
+  const modalChat = document.getElementById("modal-chat");
+  let sinais = [];
+  let partidaAtiva = null;
   const botaoVar = document.getElementById("botao-var");
   const botaoStats = document.getElementById("botao-stats");
   const botaoAjuda = document.getElementById("botao-ajuda");
@@ -163,11 +166,12 @@
 
   const overlayNegociacao = document.getElementById("overlay-negociacao");
   const negociacaoTexto = document.getElementById("negociacao-texto");
+  const negociacaoMaos = document.getElementById("negociacao-maos");
   const botaoAceitar = document.getElementById("botao-aceitar");
   const botaoCorrer = document.getElementById("botao-correr");
   const botaoAumentar = document.getElementById("botao-aumentar");
 
-  const overlayResultado = document.getElementById("overlay-resultado");
+  const painelResultado = document.getElementById("painel-resultado");
   const resultadoTitulo = document.getElementById("resultado-titulo");
   const resultadoTexto = document.getElementById("resultado-texto");
   const botaoContinuar = document.getElementById("botao-continuar");
@@ -190,6 +194,7 @@
     modalVar.classList.add("escondido");
     modalStats.classList.add("escondido");
     modalAjuda.classList.add("escondido");
+    modalChat.classList.add("escondido");
     popoverSinal.classList.add("escondido");
   }
 
@@ -257,9 +262,9 @@
         el.tabIndex = 0;
         el.setAttribute("role", "button");
         el.setAttribute("aria-label", "Jogar " + carta.rotulo + " de " + carta.naipe);
-        el.addEventListener("click", () => jogarCarta(el, idx + 1));
+        el.addEventListener("click", () => jogarCarta(idx + 1));
         el.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jogarCarta(el, idx + 1); }
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jogarCarta(idx + 1); }
         });
         elLequeMao.appendChild(el);
       });
@@ -281,17 +286,19 @@
         estado.fase === "negociacao"
           ? estado.negociacao.respondente
           : (jogadorVez ? jogadorVez.nome : "");
-      overlayProntoNome.textContent = alvo;
-      overlayProntoTexto.textContent =
-        estado.fase === "negociacao"
-          ? `${estado.negociacao.pediu} pediu ${estado.negociacao.nome_pedido}. Confira se é mesmo ${alvo} antes de tocar.`
-          : "Confira se o dispositivo está com a pessoa certa antes de revelar as cartas.";
+      const neg = estado.negociacao;
+      overlayProntoNome.textContent = neg ? nomeDaDupla(estado, neg.respondente_dupla) : alvo;
+      overlayProntoTexto.textContent = neg
+        ? `${neg.pediu} pediu ${neg.nome_pedido}. Entregue o dispositivo à dupla que vai responder.`
+        : "Confira se o dispositivo está com a pessoa certa antes de revelar as cartas.";
+      botaoConfirmarPronto.textContent = neg ? "Somos a dupla — ver nossas cartas" : "Sou eu — revelar minha mão";
     }
 
     overlayNegociacao.classList.toggle(
       "escondido",
       !(estado.fase === "negociacao" && estado.visivel)
     );
+    negociacaoMaos.replaceChildren();
     if (estado.fase === "negociacao" && estado.visivel) {
       const neg = estado.negociacao;
       negociacaoTexto.innerHTML =
@@ -299,9 +306,20 @@
         `${escaparHtml(neg.respondente)} (Dupla ${neg.respondente_dupla}), a mão passaria a valer <b>${neg.valor_pedido}</b> ponto(s).`;
       botaoAumentar.classList.toggle("escondido", !neg.pode_aumentar);
       if (neg.pode_aumentar) botaoAumentar.textContent = `Pedir ${neg.proximo_valor}`;
+      estado.jogadores.filter((j) => j.mao).forEach((j) => {
+        const grupo = document.createElement("div");
+        const nome = document.createElement("h3");
+        nome.textContent = j.nome;
+        const cartas = document.createElement("div");
+        cartas.className = "leque-consulta";
+        j.mao.forEach((c) => cartas.appendChild(elementoCarta(c)));
+        if (!j.mao.length) cartas.textContent = "Sem cartas restantes nesta rodada.";
+        grupo.append(nome, cartas);
+        negociacaoMaos.appendChild(grupo);
+      });
     }
 
-    overlayResultado.classList.toggle(
+    painelResultado.classList.toggle(
       "escondido",
       !(estado.fase === "rodada_concluida" || estado.fase === "mao_concluida")
     );
@@ -332,6 +350,7 @@
           : "";
     }
 
+    salvarPartida(estado);
     efeitos(estado);
     return estado;
   }
@@ -352,34 +371,49 @@
   // ---------------------------------------------------------------------
   // Acoes do jogador (cada uma chama o motor e depois re-renderiza)
   // ---------------------------------------------------------------------
-  function jogarCarta(elCarta, indice) {
-    elCarta.classList.add("carta-saindo");
-    elCarta.style.pointerEvents = "none";
-    setTimeout(() => {
-      if (!wasmExports.motor_jogar_carta(indice)) {
-        alert("Essa jogada não é válida agora.");
+  function executarAcao(tipo, valor) {
+    switch (tipo) {
+      case "confirmar": return wasmExports.motor_confirmar_pronto();
+      case "jogar": return Number.isInteger(valor) && wasmExports.motor_jogar_carta(valor);
+      case "pedir": return wasmExports.motor_pedir_aumento();
+      case "responder": return Number.isInteger(valor) && wasmExports.motor_responder(valor);
+      case "continuar": return wasmExports.motor_continuar();
+      case "sinal": {
+        const estado = obterEstado();
+        if (!Number.isInteger(valor) || !wasmExports.motor_enviar_sinal(valor)) return false;
+        sinais.push({ mao: estado.mao, rodada: estado.rodada, texto: obterEstado().aviso });
+        return true;
       }
-      renderizar();
-    }, 160);
+      default: return false;
+    }
+  }
+
+  function registrarAcao(tipo, valor) {
+    if (!executarAcao(tipo, valor)) return false;
+    partidaAtiva.acoes.push(valor === undefined ? [tipo] : [tipo, valor]);
+    return true;
+  }
+
+  function jogarCarta(indice) {
+    if (registrarAcao("jogar", indice)) renderizar();
   }
 
   botaoConfirmarPronto.addEventListener("click", () => {
-    wasmExports.motor_confirmar_pronto();
-    renderizar();
+    if (registrarAcao("confirmar")) renderizar();
   });
 
   botaoTruco.addEventListener("click", () => {
-    if (wasmExports.motor_pedir_aumento()) renderizar();
+    if (registrarAcao("pedir")) renderizar();
   });
 
-  botaoAceitar.addEventListener("click", () => { wasmExports.motor_responder(0); renderizar(); });
+  botaoAceitar.addEventListener("click", () => { if (registrarAcao("responder", 0)) renderizar(); });
   botaoCorrer.addEventListener("click", () => {
     const n = obterEstado().negociacao;
-    wasmExports.motor_responder(1);
+    if (!registrarAcao("responder", 1)) return;
     if (n) gritar(n.respondente + " correu!", "🏃💨 fugiu do " + n.nome_pedido.toLowerCase(), "corre", true);
     renderizar();
   });
-  botaoAumentar.addEventListener("click", () => { wasmExports.motor_responder(2); renderizar(); });
+  botaoAumentar.addEventListener("click", () => { if (registrarAcao("responder", 2)) renderizar(); });
 
   botaoSinal.addEventListener("click", () => {
     popoverSinal.classList.toggle("escondido");
@@ -387,28 +421,51 @@
   popoverSinal.querySelectorAll("[data-gesto]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const gesto = parseInt(btn.dataset.gesto, 10);
-      wasmExports.motor_enviar_sinal(gesto);
+      const enviou = registrarAcao("sinal", gesto);
       popoverSinal.classList.add("escondido");
-      renderizar();
+      if (enviou) renderizar();
     });
   });
 
+  function abrirChat(registros) {
+    const conteudo = document.getElementById("chat-conteudo");
+    conteudo.replaceChildren();
+    if (!registros.length) {
+      conteudo.textContent = "Nenhum sinal enviado nesta partida.";
+    } else {
+      const lista = document.createElement("ol");
+      lista.className = "lista-chat";
+      for (const sinal of registros) {
+        const linha = document.createElement("li");
+        linha.textContent = `Mão ${sinal.mao}, rodada ${sinal.rodada} · ${sinal.texto}`;
+        lista.appendChild(linha);
+      }
+      conteudo.appendChild(lista);
+    }
+    modalChat.classList.remove("escondido");
+  }
+  document.getElementById("botao-chat").addEventListener("click", () => abrirChat(sinais));
+
   botaoContinuar.addEventListener("click", () => {
-    wasmExports.motor_continuar();
-    renderizar();
+    if (registrarAcao("continuar")) renderizar();
   });
 
   botaoVar.addEventListener("click", () => {
     abrirVar();
   });
   let varIndiceAtual = 0;
-  function abrirVar() {
-    const lista = obterVar();
-    varIndiceAtual = lista.length - 1;
-    desenharVar(lista);
+  let varEmExibicao = [];
+  function abrirVar(lista = obterVar()) {
+    varEmExibicao = lista;
+    varIndiceAtual = Math.max(0, lista.length - 1);
+    desenharVar(varEmExibicao);
     modalVar.classList.remove("escondido");
   }
   function desenharVar(lista) {
+    document.getElementById("var-anterior").disabled = varIndiceAtual === 0;
+    document.getElementById("var-proxima").disabled = varIndiceAtual >= lista.length - 1;
+    document.getElementById("var-posicao").textContent = lista.length
+      ? `Rodada ${varIndiceAtual + 1} de ${lista.length}` : "";
     if (lista.length === 0) {
       varConteudo.innerHTML = "<p>O VAR ainda não tem nenhuma rodada registrada.</p>";
       return;
@@ -437,32 +494,31 @@
     }
     html += `</div>`;
     varConteudo.innerHTML = html;
-    document.getElementById("var-posicao").textContent = `Rodada ${varIndiceAtual + 1} de ${lista.length}`;
   }
   document.getElementById("var-anterior").addEventListener("click", () => {
-    const lista = obterVar();
     if (varIndiceAtual > 0) varIndiceAtual--;
-    desenharVar(lista);
+    desenharVar(varEmExibicao);
   });
   document.getElementById("var-proxima").addEventListener("click", () => {
-    const lista = obterVar();
-    if (varIndiceAtual < lista.length - 1) varIndiceAtual++;
-    desenharVar(lista);
+    if (varIndiceAtual < varEmExibicao.length - 1) varIndiceAtual++;
+    desenharVar(varEmExibicao);
   });
   document.getElementById("var-fechar").addEventListener("click", () => modalVar.classList.add("escondido"));
 
-  botaoStats.addEventListener("click", () => {
-    const stats = obterStats();
-    let html = `<table class="tabela-stats"><thead><tr>
-      <th>Jogador</th><th>Partidas</th><th>Mãos</th><th>Pedidos</th><th>Recebidos</th><th>Fugas</th><th>Taxa de fuga</th>
+  function tabelaStats(stats, mostrarVitorias = false) {
+    let html = `<div class="rolagem-tabela"><table class="tabela-stats"><thead><tr>
+      <th>Jogador</th><th>Partidas</th>${mostrarVitorias ? "<th>Vitórias</th>" : ""}<th>Mãos ganhas</th><th>Pedidos</th><th>Recebidos</th><th>Fugas</th><th>Taxa de fuga</th>
       </tr></thead><tbody>`;
     stats.forEach((p) => {
-      html += `<tr><td>${escaparHtml(p.nome)}</td><td>${p.partidas}</td><td>${p.maos_ganhas}</td>` +
+      html += `<tr><td>${escaparHtml(p.nome)}</td><td>${p.partidas}</td>` +
+        (mostrarVitorias ? `<td>${p.vitorias}</td>` : "") + `<td>${p.maos_ganhas}</td>` +
         `<td>${p.pedidos}</td><td>${p.recebidos}</td><td>${p.corridos}</td>` +
-        `<td>${p.tem_pedidos ? p.taxa_fuga.toFixed(1) + "%" : "sem pedidos recebidos"}</td></tr>`;
+        `<td>${p.recebidos > 0 ? (100 * p.corridos / p.recebidos).toFixed(1) + "%" : "sem pedidos recebidos"}</td></tr>`;
     });
-    html += "</tbody></table>";
-    statsConteudo.innerHTML = html;
+    return html + "</tbody></table></div>";
+  }
+  botaoStats.addEventListener("click", () => {
+    statsConteudo.innerHTML = tabelaStats(obterStats());
     modalStats.classList.remove("escondido");
   });
   document.getElementById("stats-fechar").addEventListener("click", () => modalStats.classList.add("escondido"));
@@ -470,26 +526,54 @@
   botaoAjuda.addEventListener("click", () => modalAjuda.classList.remove("escondido"));
   document.getElementById("ajuda-fechar").addEventListener("click", () => modalAjuda.classList.add("escondido"));
 
-  function irParaCadastro() {
+  function irParaCadastro(menu = false) {
     document.body.classList.remove("em-jogo");
+    document.body.classList.toggle("abertura-ativa", menu);
     efMao = -1; efPedido = ""; efPlacar = 0; efFim = false;
     telaFim.classList.add("escondido");
     telaJogo.classList.add("escondido");
     barraAcoes.classList.add("escondido");
+    overlayPronto.classList.add("escondido");
+    overlayNegociacao.classList.add("escondido");
+    negociacaoMaos.replaceChildren();
     fecharTodosOsOverlaysSecundarios();
     telaCadastro.classList.remove("escondido");
     formCadastro.reset();
     erroCadastro.textContent = "";
+    atualizarMenuSave();
   }
-  botaoNovoJogo.addEventListener("click", () => {
-    if (confirm("Encerrar a partida atual e voltar ao cadastro?")) {
-      wasmExports.motor_reiniciar();
-      irParaCadastro();
-    }
+  const modalSair = document.getElementById("modal-sair");
+  const sairConfirmar = document.getElementById("sair-confirmar");
+  let botaoDeSaida = null;
+  function sairDaPartida() {
+    botaoDeSaida = document.activeElement;
+    document.getElementById("sair-aviso").textContent = armazenamentoDisponivel ? "" :
+      "O navegador bloqueou o armazenamento. O registro só fica disponível até fechar ou recarregar esta aba.";
+    document.getElementById("sair-texto").textContent = armazenamentoDisponivel
+      ? "O jogo foi salvo automaticamente. Você pode continuar desta rodada pelo menu."
+      : "Você ainda pode voltar ao menu e carregar a partida nesta aba.";
+    modalSair.classList.remove("escondido");
+    sairConfirmar.focus();
+  }
+  document.getElementById("sair-cancelar").addEventListener("click", () => {
+    modalSair.classList.add("escondido");
+    botaoDeSaida?.focus();
   });
+  sairConfirmar.addEventListener("click", () => {
+    modalSair.classList.add("escondido");
+    wasmExports.motor_reiniciar();
+    partidaAtiva = null;
+    irParaCadastro(true);
+  });
+  botaoNovoJogo.addEventListener("click", sairDaPartida);
+  document.querySelectorAll("[data-sair]").forEach((b) => b.addEventListener("click", sairDaPartida));
   botaoJogarNovamente.addEventListener("click", () => {
     wasmExports.motor_reiniciar();
     irParaCadastro();
+  });
+  document.getElementById("fim-voltar-menu").addEventListener("click", () => {
+    wasmExports.motor_reiniciar();
+    irParaCadastro(true);
   });
 
   // ---------------------------------------------------------------------
@@ -502,18 +586,31 @@
       erroCadastro.textContent = "Um dos nomes ficou muito longo. Use um nome mais curto.";
       return;
     }
-    for (let i = 0; i < 4; i++) escreverNomeNoScratch(i, nomes[i]);
-    wasmExports.motor_definir_semente(Date.now() & 0x7fffffff);
-    const ok = wasmExports.motor_iniciar();
+    const semente = Date.now() & 0x7fffffff;
+    const ok = iniciarMotor(nomes, semente);
     if (!ok) {
       const estado = obterEstado();
       erroCadastro.textContent = estado.aviso || "Não foi possível iniciar a partida.";
       return;
     }
+    arquivarUltimaNoRanking();
+    sinais = [];
+    partidaAtiva = { nomes, semente, acoes: [] };
+    salvarPartida(obterEstado());
+    abrirMesa(true);
+  });
+
+  function iniciarMotor(nomes, semente) {
+    nomes.forEach((nome, i) => escreverNomeNoScratch(i, nome));
+    wasmExports.motor_definir_semente(semente);
+    return wasmExports.motor_iniciar();
+  }
+
+  function abrirMesa(animar) {
+    document.body.classList.remove("abertura-ativa");
     telaCadastro.classList.add("escondido");
     telaFim.classList.add("escondido");
-    document.body.classList.add("mergulho"); // a camera "desce" ate a mesa
-    setTimeout(() => {
+    const mostrar = () => {
       document.body.classList.remove("mergulho");
       document.body.classList.add("em-jogo");
       telaJogo.classList.remove("escondido");
@@ -522,8 +619,12 @@
       ultimaMao = -1;
       elCartasMesa.innerHTML = buildSlots();
       renderizar();
-    }, 650);
-  });
+    };
+    if (animar) {
+      document.body.classList.add("mergulho");
+      setTimeout(mostrar, 650);
+    } else mostrar();
+  }
 
   // ---------------------------------------------------------------------
   // Boot
@@ -639,7 +740,6 @@
   }
 
   function festejar(e) {
-    registrarPartida(e);
     som("vitoria"); confete(); setTimeout(confete, 1500);
     const v = e.fim.dupla_vencedora;
     document.getElementById("fim-podio").innerHTML = e.jogadores.filter((j) => j.dupla === v).map((j, i) =>
@@ -762,27 +862,157 @@
   aplicarPerfis();
 
   // ---------------------------------------------------------------------
-  // Abertura, tabela de forca, ranking (so interface; localStorage no navegador)
+  // Ranking acumulado e cópia pública da última partida.
+  // A partida atual substitui seu próprio registro a cada jogada. Ela só
+  // entra no acumulado ao iniciar outra, para nunca contar duas vezes.
   // ---------------------------------------------------------------------
-  let rankMem = {};
-  const lerRanking = () => { try { return JSON.parse(localStorage.getItem("trucoRanking") || "{}"); } catch (_) { return rankMem; } };
-  const gravarRanking = (r) => { rankMem = r; try { localStorage.setItem("trucoRanking", JSON.stringify(r)); } catch (_) {} };
-  function registrarPartida(e) {
-    const v = e.fim.dupla_vencedora, r = lerRanking();
-    e.jogadores.forEach((j) => {
-      const k = j.nome.trim().toLowerCase(), x = r[k] || (r[k] = { nome: j.nome, v: 0, p: 0 });
-      x.nome = j.nome; x.p++; if (j.dupla === v) x.v++;
-    });
-    gravarRanking(r);
+  const CHAVE_DADOS = "trucoBarDoPatoDados";
+  // Alterar a versão se o embaralhamento ou o formato das ações mudar.
+  const VERSAO_SAVE = 1;
+  const CAMPOS_RANKING = ["partidas", "vitorias", "maos_ganhas", "pedidos", "recebidos", "corridos"];
+  let armazenamentoDisponivel = true;
+
+  function carregarDados() {
+    const vazio = { ranking: [], ultima: null };
+    try {
+      const dados = JSON.parse(localStorage.getItem(CHAVE_DADOS));
+      if (dados && Array.isArray(dados.ranking)) return dados;
+      const legado = JSON.parse(localStorage.getItem("trucoRanking") || "{}");
+      vazio.ranking = Object.values(legado || {}).filter((p) => typeof p?.nome === "string").map((p) => ({
+        nome: p.nome, partidas: p.p || 0, vitorias: p.v || 0,
+        maos_ganhas: 0, pedidos: 0, recebidos: 0, corridos: 0,
+      }));
+    } catch (_) {}
+    return vazio;
   }
+
+  const dadosBar = carregarDados();
+  function gravarDados() {
+    try {
+      localStorage.setItem(CHAVE_DADOS, JSON.stringify(dadosBar));
+      armazenamentoDisponivel = true;
+    } catch (_) {
+      armazenamentoDisponivel = false;
+    }
+  }
+
+  function pontoDaMesa(e) {
+    return JSON.stringify([
+      e.fase, e.mao, e.rodada, e.placar1, e.placar2, e.valor_mao, e.vira, e.mesa,
+      e.jogadores.map((j) => [j.nome, j.vez, j.cartas_na_mao]),
+      e.negociacao && [e.negociacao.valor_pedido, e.negociacao.pediu, e.negociacao.respondente],
+    ]);
+  }
+
+  function salvarPartida(estado) {
+    if (!estado.mao) return;
+    dadosBar.ultima = {
+      mao: estado.mao, rodada: estado.rodada, placar: [estado.placar1, estado.placar2],
+      duplaVencedora: estado.fim?.dupla_vencedora ?? null,
+      duplas: [nomeDaDupla(estado, 1), nomeDaDupla(estado, 2)],
+      stats: obterStats().map((p) => ({
+        ...p,
+        vitorias: Number(!!estado.fim && estado.jogadores.some(
+          (j) => j.nome === p.nome && j.dupla === estado.fim.dupla_vencedora)),
+      })),
+      var: obterVar(), sinais: sinais.slice(),
+      aviso: estado.aviso,
+      // A semente e as ações reconstituem as mãos, a fila e o VAR pelo próprio motor.
+      retomada: !estado.fim && partidaAtiva ? {
+        versao: VERSAO_SAVE, ...partidaAtiva, ponto: pontoDaMesa(estado),
+      } : null,
+    };
+    gravarDados();
+  }
+
+  const botaoCarregar = document.getElementById("ab-carregar");
+  const avisoCarregar = document.getElementById("ab-carregar-aviso");
+  function atualizarMenuSave() {
+    const ultima = dadosBar.ultima;
+    const temSave = !!ultima?.retomada;
+    botaoCarregar.classList.toggle("escondido", !temSave);
+    document.getElementById("aviso-nova-partida").classList.toggle("escondido", !temSave);
+    if (temSave) botaoCarregar.textContent = `📂 Carregar partida · Mão ${ultima.mao}, rodada ${ultima.rodada}`;
+    avisoCarregar.classList.add("escondido");
+  }
+
+  botaoCarregar.addEventListener("click", () => {
+    const save = dadosBar.ultima?.retomada;
+    if (!wasmExports || !save) return;
+    try {
+      if (save.versao !== VERSAO_SAVE || !Number.isInteger(save.semente) ||
+          !Array.isArray(save.nomes) || save.nomes.length !== 4 ||
+          !save.nomes.every((n) => typeof n === "string" && new TextEncoder().encode(n).length < NOME_MAX) ||
+          !Array.isArray(save.acoes)) throw new Error("Formato de save incompatível.");
+      wasmExports.motor_reiniciar();
+      if (!iniciarMotor(save.nomes, save.semente)) throw new Error("Não foi possível restaurar os jogadores.");
+      sinais = [];
+      for (const acao of save.acoes) {
+        if (!Array.isArray(acao) || !executarAcao(...acao)) throw new Error("Jogada incompatível com o save.");
+      }
+      if (pontoDaMesa(obterEstado()) !== save.ponto) throw new Error("O estado salvo não corresponde à mesa.");
+      wasmExports.motor_ocultar_maos();
+    } catch (_) {
+      wasmExports.motor_reiniciar();
+      avisoCarregar.textContent = "Não foi possível carregar a partida. Você pode consultar os dados em Última partida.";
+      avisoCarregar.classList.remove("escondido");
+      return;
+    }
+    partidaAtiva = { nomes: save.nomes, semente: save.semente, acoes: save.acoes.slice() };
+    abrirMesa(false);
+  });
+
+  function rankingComUltima() {
+    const porNome = new Map();
+    const ultima = dadosBar.ultima;
+    for (const p of [...dadosBar.ranking, ...(ultima && !ultima.foraDoRanking ? ultima.stats : [])]) {
+      const chave = p.nome;
+      const total = porNome.get(chave) || { nome: p.nome };
+      CAMPOS_RANKING.forEach((campo) => { total[campo] = (total[campo] || 0) + (p[campo] || 0); });
+      porNome.set(chave, total);
+    }
+    return [...porNome.values()];
+  }
+
+  function arquivarUltimaNoRanking() {
+    dadosBar.ranking = rankingComUltima();
+  }
+
   function desenharRanking() {
-    const l = Object.values(lerRanking()).sort((a, b) => b.v - a.v || a.p - b.p), c = document.getElementById("ranking-corpo");
-    if (!l.length) { c.innerHTML = '<p class="explicacao" style="text-align:center">Ninguém no mural ainda. Termine uma partida para aparecer aqui!</p>'; return; }
-    const med = ["🥇", "🥈", "🥉"];
-    const pod = [1, 0, 2].filter((i) => l[i]).map((i) => `<div class="degrau d${i}"><span class="med">${med[i]}</span><b>${escaparHtml(l[i].nome)}</b><small>${l[i].v} vitória(s)</small></div>`).join("");
-    c.innerHTML = `<div class="pod">${pod}</div><table class="tabela-stats"><tr><th>Jogador</th><th>Vitórias</th><th>Partidas</th><th>Aproveit.</th></tr>` +
-      l.map((x) => `<tr><td>${escaparHtml(x.nome)}</td><td>${x.v}</td><td>${x.p}</td><td>${Math.round(100 * x.v / x.p)}%</td></tr>`).join("") + "</table>";
+    const lista = rankingComUltima().sort((a, b) => b.vitorias - a.vitorias ||
+      b.maos_ganhas - a.maos_ganhas || a.partidas - b.partidas || a.nome.localeCompare(b.nome));
+    document.getElementById("ranking-corpo").innerHTML = lista.length
+      ? tabelaStats(lista, true)
+      : "<p>Ninguém no mural ainda. Jogue uma partida para aparecer aqui.</p>";
   }
+
+  function desenharUltima() {
+    const jogo = dadosBar.ultima;
+    const resumo = document.getElementById("ultima-resumo");
+    document.getElementById("ultima-stats").innerHTML = jogo ? tabelaStats(jogo.stats) : "";
+    document.getElementById("ultima-var").disabled = !jogo;
+    document.getElementById("ultima-chat").disabled = !jogo;
+    if (!jogo) {
+      resumo.textContent = "Nenhuma partida registrada.";
+      return;
+    }
+    const status = jogo.duplaVencedora ? "Concluída · Dupla " + jogo.duplaVencedora + " venceu" :
+      jogo.retomada ? "Pausada · disponível para carregar no menu" : "Interrompida";
+    resumo.innerHTML = `<p><b>${status}</b> · Mão ${jogo.mao}, rodada ${jogo.rodada}</p>
+      <p>${escaparHtml(jogo.duplas[0])}: <b>${jogo.placar[0]}</b> × <b>${jogo.placar[1]}</b> (${escaparHtml(jogo.duplas[1])})</p>
+      <p>${escaparHtml(jogo.aviso || "")}</p>` +
+      (armazenamentoDisponivel ? "" : "<p>O navegador bloqueou o salvamento. Os dados só ficam disponíveis nesta aba.</p>");
+  }
+  const modalUltima = document.getElementById("modal-ultima");
+  document.getElementById("ultima-var").addEventListener("click", () => {
+    modalUltima.classList.add("escondido");
+    abrirVar(dadosBar.ultima.var);
+  });
+  document.getElementById("ultima-chat").addEventListener("click", () => {
+    modalUltima.classList.add("escondido");
+    abrirChat(dadosBar.ultima.sinais);
+  });
+
   function desenharForca() {
     document.getElementById("forca-cartas").innerHTML = ["4", "5", "6", "7", "Q", "J", "K", "A", "2", "3"].map((r, i) =>
       `<div class="carta pequena"><div class="naipe-centro"><span class="r">${r}</span></div><span class="peso">${i + 1}</span></div>`).join("");
@@ -792,12 +1022,19 @@
     if (a) {
       if (a.dataset.abre === "modal-forca") desenharForca();
       if (a.dataset.abre === "modal-ranking") desenharRanking();
+      if (a.dataset.abre === "modal-ultima") desenharUltima();
       document.getElementById(a.dataset.abre).classList.remove("escondido");
     }
     const f = e.target.closest("[data-fecha]");
     if (f) f.closest(".sobreposicao").classList.add("escondido");
   });
-  document.getElementById("ranking-limpar").addEventListener("click", () => { gravarRanking({}); desenharRanking(); });
+  document.getElementById("ranking-limpar").addEventListener("click", () => {
+    if (!confirm("Limpar os dados acumulados do mural? O registro da última partida será mantido.")) return;
+    dadosBar.ranking = [];
+    if (dadosBar.ultima) dadosBar.ultima.foraDoRanking = true;
+    gravarDados();
+    desenharRanking();
+  });
   document.getElementById("ab-jogar").addEventListener("click", () => document.body.classList.remove("abertura-ativa"));
   document.getElementById("botao-menu").addEventListener("click", () => document.body.classList.add("abertura-ativa"));
   document.getElementById("ab-ajuda").addEventListener("click", () => (document.getElementById("botao-ajuda-cadastro") || document.getElementById("botao-ajuda")).click());
@@ -944,6 +1181,7 @@
     .then(() => {
       document.getElementById("carregando").classList.add("escondido");
       telaCadastro.classList.remove("escondido");
+      atualizarMenuSave();
     })
     .catch((erro) => {
       document.getElementById("carregando").textContent =

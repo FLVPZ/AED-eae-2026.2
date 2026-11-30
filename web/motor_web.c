@@ -26,8 +26,7 @@
  * continua sendo uma funcionalidade exclusiva da versao de terminal: um
  * modulo WebAssembly rodando no navegador nao tem acesso ao sistema de
  * arquivos do jogador, entao esta build NAO chama fopen/salvar_caderneta.
- * As estatisticas da caderneta, aqui, vivem em memoria durante a sessao
- * do navegador (mesma AVL, sem gravacao em arquivo).
+ * A camada JavaScript registra os dados publicos da partida no navegador.
  */
 
 #include <string.h>
@@ -79,7 +78,7 @@ typedef struct {
     char pediu[NOME_MAX];
 
     int etapa;
-    int visivel;          /* 0 = mao do jogador da vez escondida; 1 = revelada apos confirmar */
+    int visivel;          /* cartas privadas reveladas somente apos confirmar */
     int placar[3];
     int numero;
     int rodada;            /* 0..2: rodada atual dentro da mao */
@@ -248,18 +247,20 @@ int motor_estado_json(void) {
         }
         char nome_escapado[NOME_MAX * 2];
         json_escapar(nome_escapado, sizeof(nome_escapado), M.assentos[s]);
+        int qtd = cartas_restantes_do_assento(s);
         n += snprintf(b + n, tam - n,
             "%s{\"assento\":%d,\"nome\":\"%s\",\"dupla\":%d,\"cartas_na_mao\":%d,\"vez\":%s",
-            s ? "," : "", s, nome_escapado, dupla, cartas_restantes_do_assento(s),
+            s ? "," : "", s, nome_escapado, dupla, qtd,
             (s == seat_atual && M.etapa == FASE_VEZ) ? "true" : "false");
-        if (s == seat_atual && M.etapa == FASE_VEZ && M.visivel) {
-            int qtd = 3 - M.rodada;
-            tp_jogador jcopia = atual;
-            ordenar_mao(&jcopia, qtd);
+        /* Na negociacao, somente a dupla que vai responder consulta as cartas.
+         * A copia da fila ja contem as maos atuais, sem as cartas jogadas. */
+        if (M.visivel && ((M.etapa == FASE_VEZ && s == seat_atual) ||
+                          (M.etapa == FASE_RESPOSTA && dupla == M.respondente.dupla))) {
+            ordenar_mao(&j, qtd);
             n += snprintf(b + n, tam - n, ",\"mao\":[");
             for (int c = 0; c < qtd; c++) {
                 if (c) n += snprintf(b + n, tam - n, ",");
-                n += escrever_carta(b + n, tam - n, jcopia.mao[c], M.manilha);
+                n += escrever_carta(b + n, tam - n, j.mao[c], M.manilha);
             }
             n += snprintf(b + n, tam - n, "]");
         }
@@ -567,6 +568,12 @@ int motor_confirmar_pronto(void) {
     if (M.etapa != FASE_VEZ && M.etapa != FASE_RESPOSTA) return 0;
     M.visivel = 1;
     return 1;
+}
+
+/* Ao carregar uma partida no dispositivo compartilhado, exija nova confirmacao. */
+__attribute__((export_name("motor_ocultar_maos")))
+void motor_ocultar_maos(void) {
+    M.visivel = 0;
 }
 
 __attribute__((export_name("motor_continuar")))

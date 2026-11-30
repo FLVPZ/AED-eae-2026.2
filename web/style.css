@@ -447,3 +447,32 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   .cartao-assento { font-size: .66rem; padding: 3px 4px; }
   .centro-mesa { width: 52%; height: 52%; }
 }
+
+/* Resultados ao lado ou abaixo da mesa, sem encobrir as cartas jogadas. */
+.painel-resultado {
+  max-width: 440px; padding: 12px 16px; margin-inline: auto; text-align: center;
+  color: var(--tinta); background: var(--creme); border: 3px solid var(--tinta); border-radius: 12px;
+}
+.painel-resultado h2 { margin: 0; font-size: 1.1rem; }
+.painel-resultado p { margin: 6px 0; }
+.painel-resultado .botao-grande { margin: 6px 0 0; }
+
+.cartao-negociacao { max-width: 590px; max-height: 92vh; overflow-y: auto; }
+.negociacao-maos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; }
+.negociacao-maos > div { padding: 8px; border: 1px solid #9a8062; border-radius: 8px; }
+.negociacao-maos h3 { margin: 0 0 6px; font-size: 1rem; overflow-wrap: anywhere; }
+.leque-consulta { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.leque-consulta .carta { width: 52px; height: 72px; transform: none; }
+.leque-consulta .naipe-centro .r { font-size: 1.35rem; }
+.leque-consulta .naipe-centro .s { font-size: 1.05rem; }
+.sair-negociacao { margin-top: 14px; }
+
+.lista-chat { padding-inline-start: 1.4em; }
+.lista-chat li { padding: 6px 0; overflow-wrap: anywhere; }
+.modal-dados { max-width: 760px; }
+.rolagem-tabela { overflow-x: auto; }
+.botoes-ultima { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+#modal-sair { z-index: 75; }
+.botoes-sair { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#sair-aviso:empty { display: none; }
+.aviso-carregar { margin: 0; padding: 8px; border-radius: 8px; color: var(--tinta); background: var(--creme); }
