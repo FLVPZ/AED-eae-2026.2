@@ -252,10 +252,10 @@ int motor_estado_json(void) {
             "%s{\"assento\":%d,\"nome\":\"%s\",\"dupla\":%d,\"cartas_na_mao\":%d,\"vez\":%s",
             s ? "," : "", s, nome_escapado, dupla, qtd,
             (s == seat_atual && M.etapa == FASE_VEZ) ? "true" : "false");
-        /* Na negociacao, somente a dupla que vai responder consulta as cartas.
+        /* Na negociacao, somente o jogador que vai responder consulta as cartas.
          * A copia da fila ja contem as maos atuais, sem as cartas jogadas. */
         if (M.visivel && ((M.etapa == FASE_VEZ && s == seat_atual) ||
-                          (M.etapa == FASE_RESPOSTA && dupla == M.respondente.dupla))) {
+                          (M.etapa == FASE_RESPOSTA && strcmp(M.assentos[s], M.respondente.nome) == 0))) {
             ordenar_mao(&j, qtd);
             n += snprintf(b + n, tam - n, ",\"mao\":[");
             for (int c = 0; c < qtd; c++) {
@@ -628,9 +628,15 @@ int motor_jogar_carta(int escolha) {
     return 1;
 }
 
+/* Somente durante a leitura das ações de um save criado antes da ordem individual. */
+static int replay_legado;
+__attribute__((export_name("motor_replay_legado")))
+void motor_replay_legado(int ligado) { replay_legado = ligado; }
+
 static void preparar_resposta(void) {
     int dupla = M.aposta.dupla_pediu == 1 ? 2 : 1;
-    jogador_da_dupla(M.mesa, dupla, &M.respondente);
+    if (replay_legado) jogador_da_dupla(M.mesa, dupla, &M.respondente);
+    else proximo_ao_solicitante(M.mesa, M.pediu, &M.respondente);
     registrar_truco_recebido(M.caderneta, M.respondente.nome);
     M.etapa = FASE_RESPOSTA;
     M.visivel = 0;

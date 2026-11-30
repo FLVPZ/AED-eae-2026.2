@@ -13,7 +13,7 @@ A interface de navegador utiliza o código C compilado para WebAssembly. A vers�
 
 **Não precisa instalar Dev-C++ nem compilar.** Após baixar, o jogo funciona offline. Abra o arquivo extraído no computador; a página do arquivo no GitHub mostra o código.
 
-Jogadores 1 e 3 são parceiros; jogadores 2 e 4 formam a outra dupla. O **Chat de sinais** mostra os sinais enviados na mesa. Quando alguém pede truco, a dupla que responde pode consultar suas cartas antes de decidir. A mesa fica visível até clicar em **Continuar**.
+Jogadores 1 e 3 são parceiros; jogadores 2 e 4 formam a outra dupla. O **Chat de sinais** mostra os sinais enviados na mesa. Quando alguém pede truco, somente a próxima pessoa da mesa pode consultar a própria mão antes de decidir. A mesa fica visível até clicar em **Continuar**.
 
 ## Dados e estatísticas
 
