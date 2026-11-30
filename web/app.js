@@ -155,13 +155,11 @@
   let partidaAtiva = null;
   const botaoVar = document.getElementById("botao-var");
   const botaoStats = document.getElementById("botao-stats");
-  const botaoAjuda = document.getElementById("botao-ajuda");
   const botaoNovoJogo = document.getElementById("botao-novo-jogo-topo");
   const barraAcoes = document.getElementById("barra-acoes-wrapper");
 
   const overlayPronto = document.getElementById("overlay-pronto");
   const overlayProntoNome = document.getElementById("overlay-pronto-nome");
-  const overlayProntoTexto = document.getElementById("overlay-pronto-texto");
   const botaoConfirmarPronto = document.getElementById("botao-confirmar-pronto");
 
   const overlayNegociacao = document.getElementById("overlay-negociacao");
@@ -262,7 +260,7 @@
         el.tabIndex = 0;
         el.setAttribute("role", "button");
         el.setAttribute("aria-label", "Jogar " + carta.rotulo + " de " + carta.naipe);
-        el.addEventListener("click", () => jogarCarta(idx + 1));
+        habilitarArraste(el, idx + 1);
         el.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jogarCarta(idx + 1); }
         });
@@ -270,6 +268,7 @@
       });
     } else {
       elPainelVez.classList.add("escondido");
+      elLequeMao.replaceChildren();
     }
 
     // botoes de acao
@@ -286,12 +285,13 @@
         estado.fase === "negociacao"
           ? estado.negociacao.respondente
           : (jogadorVez ? jogadorVez.nome : "");
-      const neg = estado.negociacao;
-      overlayProntoNome.textContent = alvo;
-      overlayProntoTexto.textContent = neg
-        ? `${neg.pediu} pediu ${neg.nome_pedido}. Entregue o dispositivo a ${alvo} para responder.`
-        : "Confira se o dispositivo está com a pessoa certa antes de revelar as cartas.";
-      botaoConfirmarPronto.textContent = "Sou eu — revelar minha mão";
+      overlayProntoNome.textContent = estado.negociacao
+        ? `${alvo}, responda ao pedido de ${estado.negociacao.nome_pedido}`
+        : `Sua vez, ${alvo}`;
+      const jogador = estado.jogadores.find((j) => j.nome === alvo);
+      botaoConfirmarPronto.querySelector(".dorsos-privados").innerHTML =
+        '<i class="padrao-dorso-grande"></i>'.repeat(jogador.cartas_na_mao);
+
     }
 
     overlayNegociacao.classList.toggle(
@@ -351,6 +351,7 @@
     }
 
     salvarPartida(estado);
+    mudarTrilha(trilhaDaMesa(estado));
     efeitos(estado);
     return estado;
   }
@@ -394,6 +395,53 @@
     return true;
   }
 
+  const mesaDeJogo = document.querySelector(".mesa-oval");
+  function habilitarArraste(carta, indice) {
+    let gesto = null;
+    let arrastou = false;
+    let copia = null;
+    function limpar() {
+      copia?.remove();
+      copia = null;
+      gesto = null;
+      mesaDeJogo.classList.remove("destino-carta");
+    }
+    carta.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      arrastou = false;
+      gesto = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      carta.setPointerCapture(e.pointerId);
+    });
+    carta.addEventListener("pointermove", (e) => {
+      if (!gesto || gesto.id !== e.pointerId) return;
+      if (!arrastou && Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y) < 7) return;
+      if (!copia) {
+        arrastou = true;
+        copia = carta.cloneNode(true);
+        copia.classList.add("carta-arrastada");
+        copia.removeAttribute("role");
+        copia.tabIndex = -1;
+        copia.setAttribute("aria-hidden", "true");
+        document.body.appendChild(copia);
+      }
+      copia.style.left = e.clientX + "px";
+      copia.style.top = e.clientY + "px";
+      mesaDeJogo.classList.toggle("destino-carta", sobreMesa(e));
+    });
+    function sobreMesa(e) {
+      return document.elementFromPoint(e.clientX, e.clientY)?.closest(".mesa-oval") === mesaDeJogo;
+    }
+    carta.addEventListener("pointerup", (e) => {
+      if (gesto?.id !== e.pointerId) return;
+      const jogar = arrastou && sobreMesa(e);
+      limpar();
+      if (jogar) jogarCarta(indice);
+    });
+    carta.addEventListener("lostpointercapture", limpar);
+    carta.addEventListener("pointercancel", limpar);
+    carta.addEventListener("click", () => { if (!arrastou) jogarCarta(indice); });
+  }
+
   function jogarCarta(indice) {
     if (registrarAcao("jogar", indice)) renderizar();
   }
@@ -410,7 +458,7 @@
   botaoCorrer.addEventListener("click", () => {
     const n = obterEstado().negociacao;
     if (!registrarAcao("responder", 1)) return;
-    if (n) gritar(n.respondente + " correu!", "🏃💨 fugiu do " + n.nome_pedido.toLowerCase(), "corre", true);
+    if (n) gritar(n.respondente + " correu!", "Fugiu do " + n.nome_pedido.toLowerCase(), "corre", true);
     renderizar();
   });
   botaoAumentar.addEventListener("click", () => { if (registrarAcao("responder", 2)) renderizar(); });
@@ -523,10 +571,10 @@
   });
   document.getElementById("stats-fechar").addEventListener("click", () => modalStats.classList.add("escondido"));
 
-  botaoAjuda.addEventListener("click", () => modalAjuda.classList.remove("escondido"));
   document.getElementById("ajuda-fechar").addEventListener("click", () => modalAjuda.classList.add("escondido"));
 
   function irParaCadastro(menu = false) {
+    mudarTrilha("menu");
     document.body.classList.remove("em-jogo");
     document.body.classList.toggle("abertura-ativa", menu);
     efMao = -1; efPedido = ""; efPlacar = 0; efFim = false;
@@ -542,34 +590,17 @@
     erroCadastro.textContent = "";
     atualizarMenuSave();
   }
-  const modalSair = document.getElementById("modal-sair");
-  const sairConfirmar = document.getElementById("sair-confirmar");
-  let botaoDeSaida = null;
-  function sairDaPartida() {
-    botaoDeSaida = document.activeElement;
-    document.getElementById("sair-aviso").textContent = armazenamentoDisponivel ? "" :
-      "O navegador bloqueou o armazenamento. O registro só fica disponível até fechar ou recarregar esta aba.";
-    document.getElementById("sair-texto").textContent = armazenamentoDisponivel
-      ? "O jogo foi salvo automaticamente. Você pode continuar desta rodada pelo menu."
-      : "Você ainda pode voltar ao menu e carregar a partida nesta aba.";
-    modalSair.classList.remove("escondido");
-    sairConfirmar.focus();
-  }
-  document.getElementById("sair-cancelar").addEventListener("click", () => {
-    modalSair.classList.add("escondido");
-    botaoDeSaida?.focus();
-  });
-  sairConfirmar.addEventListener("click", () => {
-    modalSair.classList.add("escondido");
+  botaoNovoJogo.addEventListener("click", () => {
+    document.getElementById("modal-menu").classList.add("escondido");
     wasmExports.motor_reiniciar();
     partidaAtiva = null;
     irParaCadastro(true);
   });
-  botaoNovoJogo.addEventListener("click", sairDaPartida);
-  document.querySelectorAll("[data-sair]").forEach((b) => b.addEventListener("click", sairDaPartida));
   botaoJogarNovamente.addEventListener("click", () => {
+    const nomes = obterEstado().jogadores.map((j) => j.nome);
     wasmExports.motor_reiniciar();
     irParaCadastro();
+    iniciarPartida(nomes);
   });
   document.getElementById("fim-voltar-menu").addEventListener("click", () => {
     wasmExports.motor_reiniciar();
@@ -586,6 +617,10 @@
       erroCadastro.textContent = "Um dos nomes ficou muito longo. Use um nome mais curto.";
       return;
     }
+    iniciarPartida(nomes);
+  });
+
+  function iniciarPartida(nomes) {
     const semente = Date.now() & 0x7fffffff;
     const ok = iniciarMotor(nomes, semente);
     if (!ok) {
@@ -598,7 +633,7 @@
     partidaAtiva = { nomes, semente, acoes: [] };
     salvarPartida(obterEstado());
     abrirMesa(true);
-  });
+  }
 
   function iniciarMotor(nomes, semente) {
     nomes.forEach((nome, i) => escreverNomeNoScratch(i, nome));
@@ -664,7 +699,7 @@
     else if (t === "corre") { tom(900, .6, "sine", .25, 0, 150); ruido(.3, .2, .1, 1500); }
     else if (t === "vitoria") [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tom(f, .35, "triangle", .25, i * .14));
   }
-  document.getElementById("botao-som").addEventListener("click", (e) => { mudo = !mudo; e.currentTarget.textContent = mudo ? "🔇" : "🔊"; });
+  document.getElementById("botao-som").addEventListener("click", (e) => { mudo = !mudo; e.currentTarget.textContent = mudo ? "Efeitos desligados" : "Efeitos ligados"; });
 
   function voar(el, assento, carta) {
     som("carta");
@@ -818,7 +853,7 @@
     const G = (t, k, l) => `<div class="grp"><span>${t}</span>${l.map(([v, x]) => op(k, v, x)).join("")}</div>`;
     const C = (t, k, l) => `<div class="grp"><span>${t}</span>${l.map((c, v) => op(k, v, t + " " + (v + 1), c)).join("")}</div>`;
     document.getElementById("perfil-opcoes").innerHTML =
-      `<div class="grp"><span>Personagens prontos</span>${PRONTOS.map(([n], j) => `<button type="button" class="opt" data-pronto="${j}">${n}</button>`).join("")}<button type="button" class="opt" data-sorteio="1">🎲 Sortear</button></div>` +
+      `<div class="grp"><span>Personagens prontos</span>${PRONTOS.map(([n], j) => `<button type="button" class="opt" data-pronto="${j}">${n}</button>`).join("")}<button type="button" class="opt" data-sorteio="1">Sortear</button></div>` +
       G("Corpo", "c", [["f", "Feminino"], ["m", "Masculino"], ["n", "Neutro"]]) + C("Pele", "pele", PELES) +
       G("Cabelo", "hair", [["curto", "Curto"], ["longo", "Longo"], ["black", "Black power"], ["coque", "Coque"], ["trancas", "Tranças"], ["careca", "Careca"]]) + C("Cor do cabelo", "hc", CABS) +
       G("Acessório", "ac", [["nenhum", "Nenhum"], ["bone", "Boné"], ["oculos", "Óculos"], ["bandana", "Bandana"], ["chapeu", "Chapéu"], ["brinco", "Brincos"]]) + C("Roupa", "ro", ROUPAS);
@@ -855,9 +890,7 @@
     document.querySelector(".cena").dataset.cen = estilo.cen;
     desenharEstilo();
   });
-  ["botao-estilo", "botao-estilo-cadastro"].forEach((id) => document.getElementById(id).addEventListener("click", () => {
-    desenharEstilo(); document.getElementById("modal-estilo").classList.remove("escondido");
-  }));
+
   document.getElementById("estilo-ok").addEventListener("click", () => document.getElementById("modal-estilo").classList.add("escondido"));
   aplicarPerfis();
 
@@ -909,6 +942,7 @@
     dadosBar.ultima = {
       mao: estado.mao, rodada: estado.rodada, placar: [estado.placar1, estado.placar2],
       duplaVencedora: estado.fim?.dupla_vencedora ?? null,
+      nomes: estado.jogadores.map((j) => j.nome),
       duplas: [nomeDaDupla(estado, 1), nomeDaDupla(estado, 2)],
       stats: obterStats().map((p) => ({
         ...p,
@@ -929,10 +963,18 @@
   const avisoCarregar = document.getElementById("ab-carregar-aviso");
   function atualizarMenuSave() {
     const ultima = dadosBar.ultima;
+    const duplas = (ultima?.duplas || []).map((dupla) => dupla.split(" + "));
+    const nomes = ultima?.nomes || ultima?.retomada?.nomes ||
+      [duplas[0]?.[0], duplas[1]?.[0], duplas[0]?.[1], duplas[1]?.[1]];
+    document.querySelectorAll("#nomes-menu text").forEach((placa, i) => {
+      const nome = nomes[i] || `Jogador ${i + 1}`;
+      placa.textContent = nome.length > 12 ? nome.slice(0, 11) + "…" : nome;
+      placa.setAttribute("aria-label", nome);
+    });
     const temSave = !!ultima?.retomada;
-    botaoCarregar.classList.toggle("escondido", !temSave);
+    botaoCarregar.disabled = !temSave;
     document.getElementById("aviso-nova-partida").classList.toggle("escondido", !temSave);
-    if (temSave) botaoCarregar.textContent = `📂 Carregar partida · Mão ${ultima.mao}, rodada ${ultima.rodada}`;
+    botaoCarregar.title = temSave ? `Mão ${ultima.mao}, rodada ${ultima.rodada}` : "Nenhuma partida salva";
     avisoCarregar.classList.add("escondido");
   }
 
@@ -1025,7 +1067,9 @@
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-abre]");
     if (a) {
-      if (a.dataset.abre === "modal-forca") desenharForca();
+      a.closest(".sobreposicao")?.classList.add("escondido");
+      if (a.dataset.abre === "modal-ajuda") desenharForca();
+      if (a.dataset.abre === "modal-estilo") desenharEstilo();
       if (a.dataset.abre === "modal-ranking") desenharRanking();
       if (a.dataset.abre === "modal-ultima") desenharUltima();
       document.getElementById(a.dataset.abre).classList.remove("escondido");
@@ -1042,8 +1086,6 @@
   });
   document.getElementById("ab-jogar").addEventListener("click", () => document.body.classList.remove("abertura-ativa"));
   document.getElementById("botao-menu").addEventListener("click", () => document.body.classList.add("abertura-ativa"));
-  document.getElementById("ab-ajuda").addEventListener("click", () => (document.getElementById("botao-ajuda-cadastro") || document.getElementById("botao-ajuda")).click());
-  document.getElementById("ab-estilo").addEventListener("click", () => document.getElementById("botao-estilo-cadastro").click());
 
   function explodir(el) {
     if (reduz) { som("trovao"); return; }
@@ -1095,11 +1137,11 @@
     [[0, 71, 2], [3, 68, 1], [4, 64, 4], [8, 68, 2], [10, 71, 2], [12, 68, 4]],
   ];
   const NIVEIS = [["🎵", .5, "alta"], ["🎶", .2, "baixa"], ["🔕", 0, "desligada"]];
-  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0, musNivel = 0, musIniciada = false;
+  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0, musNivel = 0;
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
   function ctxMus() {
-    try { ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)(); if (ctxSom.state === "suspended") ctxSom.resume(); } catch (_) { return null; }
+    try { ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return null; }
     if (!mus) {
       const c = ctxSom, comp = c.createDynamicsCompressor();
       mus = c.createGain(); mus.gain.value = NIVEIS[musNivel][1]; mus.connect(comp).connect(c.destination);
@@ -1140,33 +1182,124 @@
     const c = ctxSom;
     while (musProx < c.currentTime + .15) { agendar(c, musPasso, musProx); musProx += PASSO; musPasso = (musPasso + 1) % 256; }
   }
-  function ligarMusica() {
-    if (musNivel === 2 || musTimer) return;
+  function ligarMusicaSintetizada() {
+    if (musNivel === 2 || document.hidden || playerTrilha.hasAttribute("src")) return;
     const c = ctxMus(); if (!c) return;
-    musProx = c.currentTime + .08; musTimer = setInterval(tique, 40);
+    if (c.state !== "running") {
+      c.resume().then(() => { if (c.state === "running") ligarMusicaSintetizada(); }).catch(() => {});
+      return;
+    }
+    if (musTimer) return;
+    mus.gain.value = NIVEIS[musNivel][1];
+    musProx = c.currentTime + .08;
+    musTimer = setInterval(tique, 40);
   }
   function pararMusica() { clearInterval(musTimer); musTimer = null; }
   function abaixarMusica() {
-    if (!mus || musNivel === 2) return;
+    if (!mus || musNivel === 2 || playerTrilha.hasAttribute("src") || vitoriaTerminou) return;
     const T = ctxSom.currentTime, v = NIVEIS[musNivel][1];
     mus.gain.cancelScheduledValues(T); mus.gain.setTargetAtTime(v * .25, T, .05); mus.gain.setTargetAtTime(v, T + 1.6, .4);
   }
+  // Uma playlist por momento da mesa. Aproveita as músicas locais sem conexão.
+  const GRUPOS_TRILHA = /^(menu|partida|pediramtruco|trucode3|trucode6|trucode12|fimdejogo)_([1-9]\d*)\.mp3$/i;
+  const playerTrilha = new Audio();
+  playerTrilha.preload = "none";
+  const playlists = new Map();
+  const proximaFaixa = new Map();
+  let grupoTrilha = "menu";
+  let vitoriaTerminou = false;
+
+  function trilhaDaMesa(estado) {
+    if (estado.fase === "fim_partida") return "fimdejogo";
+    if (estado.fase === "negociacao") return "pediramtruco";
+    if ([3, 6, 12].includes(estado.valor_mao) && estado.fase !== "mao_concluida") {
+      return "trucode" + estado.valor_mao;
+    }
+    return "partida";
+  }
+
+  function atualizarVolume() {
+    const volume = NIVEIS[musNivel][1];
+    playerTrilha.volume = volume;
+    if (mus) {
+      mus.gain.cancelScheduledValues(ctxSom.currentTime);
+      mus.gain.setTargetAtTime(playerTrilha.hasAttribute("src") ? 0 : volume, ctxSom.currentTime, .05);
+    }
+    if (volume === 0 || document.hidden) {
+      playerTrilha.pause();
+      pararMusica();
+    } else if (playerTrilha.hasAttribute("src")) {
+      if (playerTrilha.paused) playerTrilha.play().catch(() => {});
+    } else if (!vitoriaTerminou) ligarMusicaSintetizada();
+  }
+
+  function carregarFaixa() {
+    const faixas = playlists.get(grupoTrilha) || playlists.get(grupoTrilha === "menu" ? "menu" : "partida");
+    if (faixas?.length) {
+      const faixa = proximaFaixa.get(faixas) || 0;
+      proximaFaixa.set(faixas, (faixa + 1) % faixas.length);
+      pararMusica();
+      playerTrilha.src = faixas[faixa].url;
+    } else {
+      playerTrilha.removeAttribute("src");
+      playerTrilha.load();
+    }
+    atualizarVolume();
+  }
+
+  function mudarTrilha(grupo) {
+    if (grupo === grupoTrilha) return;
+    grupoTrilha = grupo;
+    vitoriaTerminou = false;
+    carregarFaixa();
+  }
+
+  function configurarTrilhas(arquivos) {
+    playlists.clear();
+    proximaFaixa.clear();
+    for (const { nome, url } of arquivos) {
+      const correspondencia = GRUPOS_TRILHA.exec(nome);
+      if (!correspondencia) continue;
+      const grupo = correspondencia[1].toLowerCase();
+      if (!playlists.has(grupo)) playlists.set(grupo, []);
+      playlists.get(grupo).push({ url, ordem: Number(correspondencia[2]) });
+    }
+    for (const faixas of playlists.values()) faixas.sort((a, b) => a.ordem - b.ordem);
+    vitoriaTerminou = false;
+    carregarFaixa();
+  }
+
+  playerTrilha.addEventListener("ended", () => {
+    if (grupoTrilha !== "fimdejogo") carregarFaixa();
+    else {
+      vitoriaTerminou = true;
+      playerTrilha.removeAttribute("src");
+      playerTrilha.load();
+    }
+  });
+  playerTrilha.addEventListener("error", () => {
+    if (!playerTrilha.hasAttribute("src")) return;
+    playerTrilha.removeAttribute("src");
+    playerTrilha.load();
+    atualizarVolume();
+  });
+  const botaoMusica = document.getElementById("botao-musica");
   function rotulosMusica() {
-    const b = document.getElementById("botao-musica"), a = document.getElementById("ab-musica");
-    b.textContent = NIVEIS[musNivel][0]; b.title = "Música de fundo: " + NIVEIS[musNivel][2];
-    a.textContent = "🎵 Música: " + NIVEIS[musNivel][2];
+    botaoMusica.textContent = "Música " + NIVEIS[musNivel][2];
   }
-  function ciclarMusica() {
-    musNivel = (musNivel + 1) % 3; musIniciada = true;
-    if (musNivel === 2) pararMusica();
-    else { ctxMus(); mus.gain.cancelScheduledValues(ctxSom.currentTime); mus.gain.setTargetAtTime(NIVEIS[musNivel][1], ctxSom.currentTime, .1); ligarMusica(); }
+  botaoMusica.addEventListener("click", () => {
+    musNivel = (musNivel + 1) % NIVEIS.length;
+    atualizarVolume();
     rotulosMusica();
-  }
-  ["botao-musica", "ab-musica"].forEach((id) => document.getElementById(id).addEventListener("click", ciclarMusica));
-  const iniciarMusica = () => { musIniciada = true; ligarMusica(); };
-  document.addEventListener("pointerdown", iniciarMusica, { once: true });
-  document.addEventListener("keydown", iniciarMusica, { once: true });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) pararMusica(); else if (musIniciada) ligarMusica(); });
+  });
+  const retomarMusica = () => {
+    if (playerTrilha.paused) atualizarVolume();
+  };
+  document.addEventListener("click", retomarMusica, true);
+  document.addEventListener("keydown", retomarMusica, true);
+  document.addEventListener("visibilitychange", atualizarVolume);
+  const trilhaLocal = document.getElementById("trilha-local");
+  configurarTrilhas(trilhaLocal ? JSON.parse(trilhaLocal.textContent) : []);
   rotulosMusica();
 
   // Parallax da cena do bar e nomes ao vivo nas placas dos personagens
@@ -1175,13 +1308,6 @@
     raiz.style.setProperty("--px", ((e.clientX / innerWidth - 0.5) * 2).toFixed(3));
     raiz.style.setProperty("--py", ((e.clientY / innerHeight - 0.5) * 2).toFixed(3));
   });
-  [0, 1, 2, 3].forEach((i) => {
-    document.getElementById("nome-jogador-" + i).addEventListener("input", (e) => {
-      const v = e.target.value.trim();
-      document.getElementById("cena-nome-" + i).textContent = v ? v.slice(0, 12) : "Jogador " + (i + 1);
-    });
-  });
-
   carregarMotor()
     .then(() => {
       document.getElementById("carregando").classList.add("escondido");
