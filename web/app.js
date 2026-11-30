@@ -117,7 +117,7 @@
     const simbolo = SIMBOLO_NAIPE[carta.naipe] || "?";
     div.innerHTML =
       `<div class="canto superior">${carta.rotulo}<br>${simbolo}</div>` +
-      `<div class="naipe-centro">${simbolo}</div>` +
+      `<div class="naipe-centro"><span class="r">${carta.rotulo}</span><span class="s">${simbolo}</span></div>` +
       `<div class="canto inferior">${carta.rotulo}<br>${simbolo}</div>`;
     return div;
   }
@@ -201,7 +201,12 @@
 
     elPlacar1.textContent = estado.placar1;
     elPlacar2.textContent = estado.placar2;
-    elMaoRodada.textContent = `MÃO ${estado.mao} · RODADA ${estado.rodada}/3`;
+    [1, 2].forEach((d) => {
+      document.getElementById("nomes-d" + d).textContent = nomeDaDupla(estado, d);
+      document.getElementById("pips-d" + d).innerHTML = Array.from({ length: 12 },
+        (_, i) => `<i class="${i < estado["placar" + d] ? "on" : ""}"></i>`).join("");
+    });
+    elMaoRodada.textContent = `Mão ${estado.mao}, rodada ${estado.rodada} de 3`;
     elValorMao.textContent =
       estado.valor_mao === 1 ? "VALE 1 PONTO" : `VALE ${estado.valor_mao} PONTOS!`;
     elAviso.textContent = estado.aviso || "";
@@ -213,6 +218,7 @@
     estado.jogadores.forEach((j, i) => {
       const el = assentosEl[i];
       el.classList.toggle("vez", !!j.vez);
+      el.dataset.dupla = j.dupla;
       const dorsos = Array.from({ length: j.cartas_na_mao })
         .map(() => '<span class="mini-dorso"></span>')
         .join("");
@@ -224,13 +230,15 @@
 
     // cartas jogadas na mesa nesta rodada
     const novaRodada = estado.mesa.length < ultimaQtdMesa || estado.mao !== ultimaMao;
-    if (novaRodada) elCartasMesa.innerHTML = buildSlots();
+    if (novaRodada) { empilhar(estado.mao !== ultimaMao); elCartasMesa.innerHTML = buildSlots(); }
     estado.mesa.forEach((entrada) => {
       const slot = elCartasMesa.querySelector(`[data-pos="${entrada.assento}"]`);
       if (slot && !slot.dataset.preenchido) {
         slot.innerHTML = "";
-        slot.appendChild(elementoCarta(entrada.carta, { animar: true }));
+        const cEl = elementoCarta(entrada.carta);
+        slot.appendChild(cEl);
         slot.dataset.preenchido = "1";
+        voar(cEl, assentosEl[entrada.assento], entrada.carta);
       }
     });
     ultimaQtdMesa = estado.mesa.length;
@@ -246,7 +254,13 @@
         const el = elementoCarta(carta);
         el.classList.add("carta-jogavel");
         el.title = "Jogar " + carta.rotulo + " de " + carta.naipe;
+        el.tabIndex = 0;
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", "Jogar " + carta.rotulo + " de " + carta.naipe);
         el.addEventListener("click", () => jogarCarta(el, idx + 1));
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jogarCarta(el, idx + 1); }
+        });
         elLequeMao.appendChild(el);
       });
     } else {
@@ -318,6 +332,7 @@
           : "";
     }
 
+    efeitos(estado);
     return estado;
   }
 
@@ -358,7 +373,12 @@
   });
 
   botaoAceitar.addEventListener("click", () => { wasmExports.motor_responder(0); renderizar(); });
-  botaoCorrer.addEventListener("click", () => { wasmExports.motor_responder(1); renderizar(); });
+  botaoCorrer.addEventListener("click", () => {
+    const n = obterEstado().negociacao;
+    wasmExports.motor_responder(1);
+    if (n) gritar(n.respondente + " correu!", "🏃💨 fugiu do " + n.nome_pedido.toLowerCase(), "corre", true);
+    renderizar();
+  });
   botaoAumentar.addEventListener("click", () => { wasmExports.motor_responder(2); renderizar(); });
 
   botaoSinal.addEventListener("click", () => {
@@ -451,6 +471,8 @@
   document.getElementById("ajuda-fechar").addEventListener("click", () => modalAjuda.classList.add("escondido"));
 
   function irParaCadastro() {
+    document.body.classList.remove("em-jogo");
+    efMao = -1; efPedido = ""; efPlacar = 0; efFim = false;
     telaFim.classList.add("escondido");
     telaJogo.classList.add("escondido");
     barraAcoes.classList.add("escondido");
@@ -490,17 +512,434 @@
     }
     telaCadastro.classList.add("escondido");
     telaFim.classList.add("escondido");
-    telaJogo.classList.remove("escondido");
-    barraAcoes.classList.remove("escondido");
-    ultimaQtdMesa = -1;
-    ultimaMao = -1;
-    elCartasMesa.innerHTML = buildSlots();
-    renderizar();
+    document.body.classList.add("mergulho"); // a camera "desce" ate a mesa
+    setTimeout(() => {
+      document.body.classList.remove("mergulho");
+      document.body.classList.add("em-jogo");
+      telaJogo.classList.remove("escondido");
+      barraAcoes.classList.remove("escondido");
+      ultimaQtdMesa = -1;
+      ultimaMao = -1;
+      elCartasMesa.innerHTML = buildSlots();
+      renderizar();
+    }, 650);
   });
 
   // ---------------------------------------------------------------------
   // Boot
   // ---------------------------------------------------------------------
+  // ---------------------------------------------------------------------
+  // Efeitos: sons (WebAudio, sem arquivos), cartas voando, grito e vitoria
+  // ---------------------------------------------------------------------
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PAL = [["#8a5230", "#2b1a10", "#4cc9f0"], ["#e0a878", "#b9b9b9", "#e5412a"], ["#5c3820", "#1b1b1b", "#ffb100"], ["#c68a5c", "#5a3a1c", "#3da35d"]];
+  let efMao = -1, efPedido = "", efPlacar = 0, efFim = false, ctxSom = null, mudo = false;
+
+  function som(t) {
+    if (mudo) return;
+    if (t === "truco" || t === "vitoria" || t === "trovao" || t === "corre") abaixarMusica();
+    try { ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)(); if (ctxSom.state === "suspended") ctxSom.resume(); } catch (_) { return; }
+    const ctx = ctxSom, T = ctx.currentTime;
+    const tom = (f, d, tipo = "sine", v = .2, w = 0, f2) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, T + w);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + w + d);
+      g.gain.setValueAtTime(v, T + w); g.gain.exponentialRampToValueAtTime(.001, T + w + d);
+      o.connect(g).connect(ctx.destination); o.start(T + w); o.stop(T + w + d + .02);
+    };
+    const ruido = (d, v = .2, w = 0, hp = 800) => {
+      const n = (ctx.sampleRate * d) | 0, b = ctx.createBuffer(1, n, ctx.sampleRate), a = b.getChannelData(0);
+      for (let i = 0; i < n; i++) a[i] = Math.random() * 2 - 1;
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = b; f.type = "highpass"; f.frequency.value = hp;
+      g.gain.setValueAtTime(v, T + w); g.gain.exponentialRampToValueAtTime(.001, T + w + d);
+      s.connect(f).connect(g).connect(ctx.destination); s.start(T + w);
+    };
+    if (t === "carta") { ruido(.09, .35, 0, 1200); tom(160, .12, "sine", .35, 0, 60); }
+    else if (t === "tic") ruido(.04, .12, 0, 3000);
+    else if (t === "embaralha") for (let i = 0; i < 10; i++) ruido(.05, .12, i * .06, 2000);
+    else if (t === "ding") { tom(880, .5, "sine", .25); tom(1320, .6, "sine", .15, .08); }
+    else if (t === "truco") { tom(180, .5, "sawtooth", .3, 0, 70); ruido(.25, .4, 0, 300); tom(90, .6, "square", .2, .05, 40); }
+    else if (t === "trovao") { tom(70, .9, "sawtooth", .4, .0, 28); ruido(.8, .5, 0, 90); }
+    else if (t === "corre") { tom(900, .6, "sine", .25, 0, 150); ruido(.3, .2, .1, 1500); }
+    else if (t === "vitoria") [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tom(f, .35, "triangle", .25, i * .14));
+  }
+  document.getElementById("botao-som").addEventListener("click", (e) => { mudo = !mudo; e.currentTarget.textContent = mudo ? "🔇" : "🔊"; });
+
+  function voar(el, assento, carta) {
+    som("carta");
+    if (carta && carta.zap) explodir(el);
+    if (reduz || !el.animate) return;
+    const a = assento.getBoundingClientRect(), b = el.getBoundingClientRect();
+    const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2);
+    const rot = (Math.random() * 16 - 8).toFixed(1);
+    el.style.transform = `rotate(${rot}deg)`;
+    el.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(1.5) rotate(-25deg)`, opacity: .7 },
+      { transform: `translate(0,0) scale(1.1) rotate(${rot}deg)`, opacity: 1, offset: .8 },
+      { transform: `rotate(${rot}deg)` },
+    ], { duration: 460, easing: "cubic-bezier(.2,.8,.3,1)" });
+  }
+
+  function distribuir() {
+    som("embaralha");
+    if (reduz) return;
+    const m = document.querySelector(".mesa-oval").getBoundingClientRect();
+    const cx = m.left + m.width / 2, cy = m.top + m.height / 2;
+    for (let i = 0; i < 12; i++) {
+      const d = document.createElement("div");
+      d.className = "carta dorso pequena voo";
+      d.style.left = cx - 21 + "px"; d.style.top = cy - 30 + "px";
+      document.body.appendChild(d);
+      const s = assentosEl[i % 4].getBoundingClientRect();
+      const dx = s.left + s.width / 2 - cx, dy = s.top + s.height / 2 - cy;
+      const an = d.animate([{ transform: "scale(1)" }, { transform: `translate(${dx}px,${dy}px) rotate(${(i * 47) % 60 - 30}deg) scale(.7)` }],
+        { duration: 420, delay: 250 + i * 75, easing: "ease-in", fill: "both" });
+      an.onfinish = () => d.remove();
+      setTimeout(() => som("tic"), 250 + i * 75 + 380);
+    }
+  }
+
+  function gritar(nome, quem, snd = "truco", cartaz = false) {
+    const g = document.getElementById("grito");
+    g.querySelector("b").textContent = nome;
+    g.querySelector("i").textContent = quem;
+    g.classList.toggle("cartaz", !!cartaz);
+    g.classList.remove("escondido");
+    g.style.animation = "none"; void g.offsetWidth; g.style.animation = "";
+    if (!reduz) document.body.classList.add("tremer");
+    som(snd);
+    setTimeout(() => { g.classList.add("escondido"); document.body.classList.remove("tremer"); }, 1200);
+  }
+
+  const particulas = []; let rodando = false;
+  function confete() {
+    if (reduz) return;
+    const c = document.getElementById("confete");
+    c.width = innerWidth; c.height = innerHeight; c.classList.remove("escondido");
+    const cores = ["#ffd23f", "#e5412a", "#4cc9f0", "#3da35d", "#ffffff", "#ff7ab8"];
+    for (let i = 0; i < 200; i++) {
+      const lado = i % 2, ang = -(0.9 + Math.random() * 0.5), v = 14 + Math.random() * 14;
+      particulas.push({ x: lado ? c.width : 0, y: c.height, vx: Math.cos(ang) * v * (lado ? -1 : 1), vy: Math.sin(ang) * v,
+        r: Math.random() * 6, vr: Math.random() * .4 - .2, cor: cores[i % cores.length] });
+    }
+    if (rodando) return;
+    rodando = true;
+    const x = c.getContext("2d");
+    (function quadro() {
+      x.clearRect(0, 0, c.width, c.height);
+      for (let i = particulas.length - 1; i >= 0; i--) {
+        const p = particulas[i];
+        p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        if (p.y > c.height + 20) { particulas.splice(i, 1); continue; }
+        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.cor; x.fillRect(-4, -6, 8, 12); x.restore();
+      }
+      if (particulas.length) requestAnimationFrame(quadro);
+      else { rodando = false; c.classList.add("escondido"); }
+    })();
+  }
+
+  function festejar(e) {
+    registrarPartida(e);
+    som("vitoria"); confete(); setTimeout(confete, 1500);
+    const v = e.fim.dupla_vencedora;
+    document.getElementById("fim-podio").innerHTML = e.jogadores.filter((j) => j.dupla === v).map((j, i) =>
+      `<div class="comemora" style="--d:${i * .25}s"><svg viewBox="-70 -85 140 150" width="92" height="98">${pessoaSvg(perfis[j.assento])}</svg><span>${escaparHtml(j.nome)}</span></div>`).join("");
+  }
+
+  function efeitos(e) {
+    if (e.fase === "cadastro") return;
+    if (e.mao !== efMao) { efMao = e.mao; distribuir(); }
+    const neg = e.fase === "negociacao" && e.negociacao;
+    const chave = neg ? e.mao + "|" + neg.nome_pedido + "|" + neg.pediu : "";
+    if (chave && chave !== efPedido) gritar(neg.nome_pedido + "!", neg.pediu + " pediu!");
+    efPedido = chave;
+    const tot = e.placar1 + e.placar2;
+    if (tot > efPlacar) som("ding");
+    efPlacar = tot;
+    if (e.fase === "fim_partida" && !efFim) { efFim = true; festejar(e); }
+  }
+
+  // ---------------------------------------------------------------------
+  // Personagens prontos + acessorios, e temas (mesa, baralho, cenario)
+  // ---------------------------------------------------------------------
+  const PELES = ["#f3c9a0", "#e0a878", "#c68a5c", "#8a5230", "#5c3820"];
+  const CABS = ["#1b1b1b", "#5a3a1c", "#b9b9b9", "#e0b43a", "#c0392b"];
+  const ROUPAS = ["#4cc9f0", "#e5412a", "#ffb100", "#3da35d", "#9b59b6", "#ff7ab8"];
+  const PRONTOS = [
+    ["Seu Zé", { c: "m", pele: 1, hair: "curto", hc: 2, ac: "bone", ro: 1 }],
+    ["Dona Neide", { c: "f", pele: 3, hair: "coque", hc: 2, ac: "brinco", ro: 5 }],
+    ["Tiozão", { c: "m", pele: 2, hair: "careca", hc: 0, ac: "oculos", ro: 2 }],
+    ["Dani", { c: "f", pele: 4, hair: "black", hc: 0, ac: "nenhum", ro: 0 }],
+    ["Léo", { c: "m", pele: 0, hair: "curto", hc: 3, ac: "bandana", ro: 3 }],
+    ["Vovó Cida", { c: "f", pele: 2, hair: "longo", hc: 2, ac: "nenhum", ro: 4 }],
+    ["Beto", { c: "m", pele: 4, hair: "trancas", hc: 0, ac: "chapeu", ro: 1 }],
+    ["Mari", { c: "f", pele: 1, hair: "trancas", hc: 1, ac: "oculos", ro: 5 }],
+  ];
+  const perfis = [3, 0, 1, 4].map((i) => ({ ...PRONTOS[i][1] }));
+
+  function pessoaSvg(p) {
+    const pele = PELES[p.pele], hc = CABS[p.hc], ro = ROUPAS[p.ro];
+    const w = p.c === "m" ? 56 : p.c === "f" ? 46 : 51, rx = p.c === "f" ? 28 : 30, h = p.hair;
+    let atras = "", frente = "";
+    if (h === "longo") atras = `<path d="M-37-20Q-42 62-32 74H32Q42 62 37-20Z" fill="${hc}"/>`;
+    if (h === "black") atras = `<circle cy="-30" r="47" fill="${hc}"/>`;
+    if (h === "trancas") atras = [-38, -31, 31, 38].map((x) => `<rect x="${x - 4}" y="-30" width="8" height="78" rx="4" fill="${hc}"/>`).join("");
+    if (h !== "careca") frente = `<path d="M-33-20Q-36-66 0-66Q36-66 33-20Q22-42 0-42Q-22-42-33-20Z" fill="${hc}"/>`;
+    if (h === "coque") frente += `<circle cy="-70" r="15" fill="${hc}"/>`;
+    const A = {
+      bone: '<path d="M-34-30Q0-76 34-30Z" fill="#f4f4f4"/><rect x="-46" y="-33" width="52" height="7" rx="3" fill="#ddd"/>',
+      oculos: '<rect x="-24" y="-24" width="21" height="13" rx="5" fill="#f5d327"/><rect x="3" y="-24" width="21" height="13" rx="5" fill="#f5d327"/>',
+      bandana: '<rect x="-32" y="-48" width="64" height="9" rx="4" fill="#e5412a"/>',
+      chapeu: '<ellipse cy="-44" rx="54" ry="9" fill="#e0b45a"/><path d="M-30-46Q0-84 30-46Z" fill="#cf9f3e"/>',
+      brinco: '<circle cx="-31" cy="-6" r="5" fill="#f5d327"/><circle cx="31" cy="-6" r="5" fill="#f5d327"/>',
+    }[p.ac] || "";
+    return atras + `<path d="M${-w} 130Q${-w} 40-22 32H22Q${w} 40 ${w} 130Z" fill="${ro}"/><rect x="-9" y="8" width="18" height="28" fill="${pele}"/><ellipse cy="-18" rx="${rx}" ry="35" fill="${pele}"/>` + frente +
+      '<circle class="olho" cx="-11" cy="-14" r="3.6"/><circle class="olho" cx="11" cy="-14" r="3.6"/><path d="M-9 4Q0 12 9 4" stroke="#2a1608" stroke-width="3" fill="none" stroke-linecap="round"/>' + A;
+  }
+
+  function aplicarPerfis() {
+    const X = [235, 345, 455, 565], Y = [360, 345, 345, 360];
+    document.getElementById("cena-pessoas").innerHTML = perfis.map((p, i) =>
+      `<g class="p" style="--d:${i * .7}s"><g transform="translate(${X[i]} ${Y[i]})">${pessoaSvg(p)}</g></g>`).join("");
+    assentosEl.forEach((el, i) => {
+      el.style.setProperty("--pele", PELES[perfis[i].pele]); el.style.setProperty("--cab", CABS[perfis[i].hc]); el.style.setProperty("--cam", ROUPAS[perfis[i].ro]);
+    });
+    document.querySelectorAll(".botao-perfil").forEach((b) => {
+      b.innerHTML = `<svg viewBox="-55 -85 110 120" width="48" height="50">${pessoaSvg(perfis[+b.dataset.i])}</svg>`;
+    });
+  }
+
+  let editando = 0;
+  function desenharPerfil() {
+    const p = perfis[editando];
+    document.getElementById("perfil-titulo").textContent = "Personagem do jogador " + (editando + 1);
+    document.getElementById("perfil-preview").innerHTML = `<svg viewBox="-70 -90 140 150" width="150" height="160">${pessoaSvg(p)}</svg>`;
+    const op = (k, v, txt, sw) => `<button type="button" class="opt${p[k] === v ? " on" : ""}" data-k="${k}" data-v="${v}"${sw ? ` style="background:${sw}" aria-label="${txt}"` : ""}>${sw ? "" : txt}</button>`;
+    const G = (t, k, l) => `<div class="grp"><span>${t}</span>${l.map(([v, x]) => op(k, v, x)).join("")}</div>`;
+    const C = (t, k, l) => `<div class="grp"><span>${t}</span>${l.map((c, v) => op(k, v, t + " " + (v + 1), c)).join("")}</div>`;
+    document.getElementById("perfil-opcoes").innerHTML =
+      `<div class="grp"><span>Personagens prontos</span>${PRONTOS.map(([n], j) => `<button type="button" class="opt" data-pronto="${j}">${n}</button>`).join("")}<button type="button" class="opt" data-sorteio="1">🎲 Sortear</button></div>` +
+      G("Corpo", "c", [["f", "Feminino"], ["m", "Masculino"], ["n", "Neutro"]]) + C("Pele", "pele", PELES) +
+      G("Cabelo", "hair", [["curto", "Curto"], ["longo", "Longo"], ["black", "Black power"], ["coque", "Coque"], ["trancas", "Tranças"], ["careca", "Careca"]]) + C("Cor do cabelo", "hc", CABS) +
+      G("Acessório", "ac", [["nenhum", "Nenhum"], ["bone", "Boné"], ["oculos", "Óculos"], ["bandana", "Bandana"], ["chapeu", "Chapéu"], ["brinco", "Brincos"]]) + C("Roupa", "ro", ROUPAS);
+    aplicarPerfis();
+  }
+  document.querySelectorAll(".botao-perfil").forEach((b) => b.addEventListener("click", () => {
+    editando = +b.dataset.i; desenharPerfil(); document.getElementById("modal-perfil").classList.remove("escondido");
+  }));
+  document.getElementById("perfil-opcoes").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    const sort = (l) => l[Math.floor(Math.random() * l.length)];
+    if (b.dataset.pronto) perfis[editando] = { ...PRONTOS[+b.dataset.pronto][1] };
+    else if (b.dataset.sorteio) perfis[editando] = { c: sort(["f", "m", "n"]), pele: sort([0, 1, 2, 3, 4]), hair: sort(["curto", "longo", "black", "coque", "trancas", "careca"]), hc: sort([0, 1, 2, 3, 4]), ac: sort(["nenhum", "bone", "oculos", "bandana", "chapeu", "brinco"]), ro: sort([0, 1, 2, 3, 4, 5]) };
+    else if (b.dataset.k) perfis[editando][b.dataset.k] = ["pele", "hc", "ro"].includes(b.dataset.k) ? +b.dataset.v : b.dataset.v;
+    desenharPerfil();
+  });
+  document.getElementById("perfil-ok").addEventListener("click", () => document.getElementById("modal-perfil").classList.add("escondido"));
+
+  const ESTILOS = [
+    ["Mesa", "mesa", [["amarela", "Amarela de boteco"], ["xadrez", "Toalha xadrez"], ["madeira", "Madeira"], ["feltro", "Feltro verde"]]],
+    ["Baralho", "baralho", [["classico", "Clássico"], ["neon", "Neon"], ["retro", "Retrô"]]],
+    ["Cenário", "cen", [["boteco", "Boteco"], ["laje", "Churrasco de laje"], ["praia", "Praia"], ["junina", "Festa junina"]]],
+  ];
+  const estilo = { mesa: "amarela", baralho: "classico", cen: "boteco" };
+  function desenharEstilo() {
+    document.getElementById("estilo-opcoes").innerHTML = ESTILOS.map(([t, k, l]) =>
+      `<div class="grp"><span>${t}</span>${l.map(([v, x]) => `<button type="button" class="opt${estilo[k] === v ? " on" : ""}" data-k="${k}" data-v="${v}">${x}</button>`).join("")}</div>`).join("");
+  }
+  document.getElementById("estilo-opcoes").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    estilo[b.dataset.k] = b.dataset.v;
+    [...document.body.classList].filter((c) => /^(mesa|baralho|cen)-/.test(c)).forEach((c) => document.body.classList.remove(c));
+    Object.keys(estilo).forEach((k) => document.body.classList.add(k + "-" + estilo[k]));
+    document.querySelector(".cena").dataset.cen = estilo.cen;
+    desenharEstilo();
+  });
+  ["botao-estilo", "botao-estilo-cadastro"].forEach((id) => document.getElementById(id).addEventListener("click", () => {
+    desenharEstilo(); document.getElementById("modal-estilo").classList.remove("escondido");
+  }));
+  document.getElementById("estilo-ok").addEventListener("click", () => document.getElementById("modal-estilo").classList.add("escondido"));
+  aplicarPerfis();
+
+  // ---------------------------------------------------------------------
+  // Abertura, tabela de forca, ranking (so interface; localStorage no navegador)
+  // ---------------------------------------------------------------------
+  let rankMem = {};
+  const lerRanking = () => { try { return JSON.parse(localStorage.getItem("trucoRanking") || "{}"); } catch (_) { return rankMem; } };
+  const gravarRanking = (r) => { rankMem = r; try { localStorage.setItem("trucoRanking", JSON.stringify(r)); } catch (_) {} };
+  function registrarPartida(e) {
+    const v = e.fim.dupla_vencedora, r = lerRanking();
+    e.jogadores.forEach((j) => {
+      const k = j.nome.trim().toLowerCase(), x = r[k] || (r[k] = { nome: j.nome, v: 0, p: 0 });
+      x.nome = j.nome; x.p++; if (j.dupla === v) x.v++;
+    });
+    gravarRanking(r);
+  }
+  function desenharRanking() {
+    const l = Object.values(lerRanking()).sort((a, b) => b.v - a.v || a.p - b.p), c = document.getElementById("ranking-corpo");
+    if (!l.length) { c.innerHTML = '<p class="explicacao" style="text-align:center">Ninguém no mural ainda. Termine uma partida para aparecer aqui!</p>'; return; }
+    const med = ["🥇", "🥈", "🥉"];
+    const pod = [1, 0, 2].filter((i) => l[i]).map((i) => `<div class="degrau d${i}"><span class="med">${med[i]}</span><b>${escaparHtml(l[i].nome)}</b><small>${l[i].v} vitória(s)</small></div>`).join("");
+    c.innerHTML = `<div class="pod">${pod}</div><table class="tabela-stats"><tr><th>Jogador</th><th>Vitórias</th><th>Partidas</th><th>Aproveit.</th></tr>` +
+      l.map((x) => `<tr><td>${escaparHtml(x.nome)}</td><td>${x.v}</td><td>${x.p}</td><td>${Math.round(100 * x.v / x.p)}%</td></tr>`).join("") + "</table>";
+  }
+  function desenharForca() {
+    document.getElementById("forca-cartas").innerHTML = ["4", "5", "6", "7", "Q", "J", "K", "A", "2", "3"].map((r, i) =>
+      `<div class="carta pequena"><div class="naipe-centro"><span class="r">${r}</span></div><span class="peso">${i + 1}</span></div>`).join("");
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-abre]");
+    if (a) {
+      if (a.dataset.abre === "modal-forca") desenharForca();
+      if (a.dataset.abre === "modal-ranking") desenharRanking();
+      document.getElementById(a.dataset.abre).classList.remove("escondido");
+    }
+    const f = e.target.closest("[data-fecha]");
+    if (f) f.closest(".sobreposicao").classList.add("escondido");
+  });
+  document.getElementById("ranking-limpar").addEventListener("click", () => { gravarRanking({}); desenharRanking(); });
+  document.getElementById("ab-jogar").addEventListener("click", () => document.body.classList.remove("abertura-ativa"));
+  document.getElementById("botao-menu").addEventListener("click", () => document.body.classList.add("abertura-ativa"));
+  document.getElementById("ab-ajuda").addEventListener("click", () => (document.getElementById("botao-ajuda-cadastro") || document.getElementById("botao-ajuda")).click());
+  document.getElementById("ab-estilo").addEventListener("click", () => document.getElementById("botao-estilo-cadastro").click());
+
+  function explodir(el) {
+    if (reduz) { som("trovao"); return; }
+    setTimeout(() => {
+      som("trovao");
+      const b = el.getBoundingClientRect(), d = document.createElement("div");
+      d.className = "explosao"; d.style.left = b.left + b.width / 2 - 10 + "px"; d.style.top = b.top + b.height / 2 - 10 + "px";
+      document.body.appendChild(d); setTimeout(() => d.remove(), 800);
+      document.body.classList.add("tremer"); setTimeout(() => document.body.classList.remove("tremer"), 600);
+    }, 450);
+  }
+  function empilhar(reiniciar) {
+    const pil = document.getElementById("pilha");
+    if (reiniciar) { pil.innerHTML = ""; return; }
+    elCartasMesa.querySelectorAll("[data-preenchido] .carta").forEach((c) => {
+      const k = c.cloneNode(true), n = pil.children.length;
+      k.classList.add("pequena"); k.classList.remove("carta-entra");
+      k.style.cssText = `position:absolute;left:0;top:0;transform:translate(${n * 2}px,${-n * 2}px) rotate(${(n * 37) % 24 - 12}deg)`;
+      pil.appendChild(k);
+    });
+  }
+
+  // ---------------------------------------------------------------------
+  // Musica de fundo sintetizada: samba de mesa de bar em La menor, 100 BPM
+  // (violao, baixo, surdo, pandeiro e melodia; tudo gerado no navegador)
+  // ---------------------------------------------------------------------
+  const PASSO = 60 / 100 / 4;
+  const ACORDES = { Am: [45, [57, 60, 64]], E7: [40, [56, 59, 62]], Dm: [38, [57, 62, 65]], F: [41, [57, 60, 65]] };
+  const PROG = ["Am", "Am", "E7", "E7", "Dm", "Dm", "E7", "Am", "F", "E7", "Am", "Am", "Dm", "E7", "Am", "E7"];
+  const SAMBA = [0, 3, 6, 8, 11, 14];
+  const ACENTO = [1, .35, .6, .35, .8, .35, .6, .35, 1, .35, .6, .35, .8, .35, .6, .5];
+  // melodia por compasso: [passo, nota MIDI, duracao em passos]
+  const MEL = [
+    [[0, 69, 2], [3, 72, 1], [4, 71, 2], [6, 69, 2], [8, 67, 4], [14, 64, 2]],
+    [[0, 64, 2], [3, 67, 1], [4, 69, 2], [6, 72, 2], [8, 71, 6]],
+    [[0, 71, 2], [3, 68, 1], [4, 71, 2], [6, 74, 2], [8, 72, 4], [12, 71, 2], [14, 68, 2]],
+    [[0, 68, 2], [3, 71, 1], [4, 68, 2], [6, 64, 2], [8, 68, 6]],
+    [[0, 65, 2], [3, 69, 1], [4, 74, 2], [6, 72, 2], [8, 69, 4], [12, 65, 4]],
+    [[0, 65, 2], [2, 69, 2], [4, 72, 4], [8, 69, 2], [10, 65, 2], [12, 62, 4]],
+    [[0, 64, 2], [2, 68, 2], [4, 71, 2], [6, 74, 2], [8, 72, 2], [10, 71, 2], [12, 68, 4]],
+    [[0, 69, 8], [10, 67, 2], [12, 64, 4]],
+    [[0, 72, 4], [6, 69, 2], [8, 65, 4]],
+    [[0, 71, 4], [6, 68, 2], [8, 64, 4]],
+    [[0, 69, 2], [3, 72, 1], [4, 76, 4], [8, 72, 4]],
+    [[0, 71, 2], [3, 69, 1], [4, 67, 4], [8, 64, 8]],
+    [[0, 65, 2], [3, 69, 1], [4, 74, 4], [8, 77, 4]],
+    [[0, 76, 2], [3, 74, 1], [4, 71, 4], [8, 68, 4]],
+    [[0, 69, 4], [4, 72, 2], [6, 76, 2], [8, 72, 8]],
+    [[0, 71, 2], [3, 68, 1], [4, 64, 4], [8, 68, 2], [10, 71, 2], [12, 68, 4]],
+  ];
+  const NIVEIS = [["🎵", .5, "alta"], ["🎶", .2, "baixa"], ["🔕", 0, "desligada"]];
+  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0, musNivel = 0, musIniciada = false;
+  const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  function ctxMus() {
+    try { ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)(); if (ctxSom.state === "suspended") ctxSom.resume(); } catch (_) { return null; }
+    if (!mus) {
+      const c = ctxSom, comp = c.createDynamicsCompressor();
+      mus = c.createGain(); mus.gain.value = NIVEIS[musNivel][1]; mus.connect(comp).connect(c.destination);
+      atraso = c.createDelay(1); atraso.delayTime.value = PASSO * 3;
+      const fb = c.createGain(), molhado = c.createGain(); fb.gain.value = .3; molhado.gain.value = .35;
+      atraso.connect(fb).connect(atraso); atraso.connect(molhado).connect(mus);
+      lead = c.createGain(); lead.connect(mus); lead.connect(atraso);
+      ruidoBuf = c.createBuffer(1, (c.sampleRate * .2) | 0, c.sampleRate);
+      const a = ruidoBuf.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
+    }
+    return ctxSom;
+  }
+  function voz(c, tipo, f, t, d, v, lp, dest) {
+    const o = c.createOscillator(), g = c.createGain(), l = c.createBiquadFilter();
+    o.type = tipo; o.frequency.value = f; l.type = "lowpass"; l.frequency.value = lp;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(l).connect(g).connect(dest || mus); o.start(t); o.stop(t + d + .05);
+  }
+  function pandeiro(c, t, v, hp) {
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = ruidoBuf; f.type = "highpass"; f.frequency.value = hp;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + .07);
+    s.connect(f).connect(g).connect(mus); s.start(t);
+  }
+  function agendar(c, p, t) {
+    const comp = Math.floor(p / 16) % 16, s = p % 16, [baixo, nt] = ACORDES[PROG[comp]];
+    if (SAMBA.includes(s)) nt.forEach((n, i) => voz(c, "triangle", mtof(n), t + i * .011, .55, s === 0 ? .075 : .055, 2400));
+    if (s === 0) voz(c, "sine", mtof(baixo), t, .5, .32, 500);
+    if (s === 8) { voz(c, "sine", mtof(baixo + 7), t, .45, .28, 500); voz(c, "sine", 70, t, .3, .3, 200); }
+    pandeiro(c, t, .05 * ACENTO[s], s % 4 === 0 ? 5500 : 8000);
+    MEL[comp].forEach(([ps, m, d]) => {
+      if (ps !== s) return;
+      voz(c, "triangle", mtof(m), t, Math.min(d * PASSO + .1, .6), .1, 3200, lead);
+      voz(c, "square", mtof(m), t, .2, .02, 2000, lead);
+    });
+  }
+  function tique() {
+    const c = ctxSom;
+    while (musProx < c.currentTime + .15) { agendar(c, musPasso, musProx); musProx += PASSO; musPasso = (musPasso + 1) % 256; }
+  }
+  function ligarMusica() {
+    if (musNivel === 2 || musTimer) return;
+    const c = ctxMus(); if (!c) return;
+    musProx = c.currentTime + .08; musTimer = setInterval(tique, 40);
+  }
+  function pararMusica() { clearInterval(musTimer); musTimer = null; }
+  function abaixarMusica() {
+    if (!mus || musNivel === 2) return;
+    const T = ctxSom.currentTime, v = NIVEIS[musNivel][1];
+    mus.gain.cancelScheduledValues(T); mus.gain.setTargetAtTime(v * .25, T, .05); mus.gain.setTargetAtTime(v, T + 1.6, .4);
+  }
+  function rotulosMusica() {
+    const b = document.getElementById("botao-musica"), a = document.getElementById("ab-musica");
+    b.textContent = NIVEIS[musNivel][0]; b.title = "Música de fundo: " + NIVEIS[musNivel][2];
+    a.textContent = "🎵 Música: " + NIVEIS[musNivel][2];
+  }
+  function ciclarMusica() {
+    musNivel = (musNivel + 1) % 3; musIniciada = true;
+    if (musNivel === 2) pararMusica();
+    else { ctxMus(); mus.gain.cancelScheduledValues(ctxSom.currentTime); mus.gain.setTargetAtTime(NIVEIS[musNivel][1], ctxSom.currentTime, .1); ligarMusica(); }
+    rotulosMusica();
+  }
+  ["botao-musica", "ab-musica"].forEach((id) => document.getElementById(id).addEventListener("click", ciclarMusica));
+  const iniciarMusica = () => { musIniciada = true; ligarMusica(); };
+  document.addEventListener("pointerdown", iniciarMusica, { once: true });
+  document.addEventListener("keydown", iniciarMusica, { once: true });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pararMusica(); else if (musIniciada) ligarMusica(); });
+  rotulosMusica();
+
+  // Parallax da cena do bar e nomes ao vivo nas placas dos personagens
+  const raiz = document.documentElement;
+  document.addEventListener("pointermove", (e) => {
+    raiz.style.setProperty("--px", ((e.clientX / innerWidth - 0.5) * 2).toFixed(3));
+    raiz.style.setProperty("--py", ((e.clientY / innerHeight - 0.5) * 2).toFixed(3));
+  });
+  [0, 1, 2, 3].forEach((i) => {
+    document.getElementById("nome-jogador-" + i).addEventListener("input", (e) => {
+      const v = e.target.value.trim();
+      document.getElementById("cena-nome-" + i).textContent = v ? v.slice(0, 12) : "Jogador " + (i + 1);
+    });
+  });
+
   carregarMotor()
     .then(() => {
       document.getElementById("carregando").classList.add("escondido");
