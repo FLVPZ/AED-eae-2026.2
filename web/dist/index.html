@@ -44,7 +44,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none;
   0%, 18%, 26%, 54% { opacity: .25; box-shadow: none; text-shadow: none; }
   20%, 30%, 60%, 100% { opacity: 1; }
 }
-.subtitulo-bar { margin: 8px auto 0; max-width: 36em; padding: 0 12px; font: 700 clamp(1rem, 1.4vw, 1.18rem)/1.4 var(--texto); color: #fffaf0; text-shadow: 0 1px 2px #312114; -webkit-text-stroke: 2px #503522; paint-order: stroke fill; }
+.subtitulo-bar { margin: 8px auto 0; max-width: 36em; padding: 0 12px; font: 700 clamp(.9rem, 1.2vw, 1.02rem)/1.4 var(--texto); color: #fffaf0; text-shadow: 0 1px 2px #312114; -webkit-text-stroke: 2px #503522; paint-order: stroke fill; }
 
 .carregando-msg, #carregando { position: relative; }
 
@@ -396,7 +396,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 @keyframes aura { to { box-shadow: 0 0 0 2px var(--tinta), 0 0 26px 8px #ff3c28, 0 0 50px 16px rgba(255,210,63,.75); } }
 .explosao { position: fixed; z-index: 65; width: 20px; height: 20px; border-radius: 50%; border: 6px solid var(--neon); pointer-events: none; animation: onda .8s ease-out forwards; }
 @keyframes onda { to { transform: scale(16); opacity: 0; border-width: 1px; } }
-.neon-ab { filter: drop-shadow(0 0 6px #ff4f6a); animation: pisca2 3.5s steps(1) infinite; }
+.neon-ab { filter: drop-shadow(0 0 6px #55ef87); animation: pisca2 3.5s steps(1) infinite; }
 @keyframes pisca2 { 0%, 90%, 95% { opacity: 1; } 92%, 97% { opacity: .2; } }
 .mosca { animation: voa 5s ease-in-out infinite; }
 @keyframes voa { 25% { transform: translate(30px, -14px); } 50% { transform: translate(-10px, 18px); } 75% { transform: translate(-34px, -6px); } }
@@ -523,6 +523,28 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 #fim-voltar-menu { margin-top: 16px; }
 #modal-estilo .creditos-menu { display: block; width: 100%; text-align: center; margin-top: 14px; font-size: 1.1rem; }
 
+[hidden] { display: none !important; }
+.modal-caixa.guia { max-width: 940px; }
+.guia-abas { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0; }
+.guia-abas [aria-pressed="true"] { background: var(--amarelo, #ffd33d); }
+.guia-pagina { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.guia-pagina p { margin: 6px 0 12px; }
+.guia .botao-grande { margin-top: 12px; }
+#modal-estilo .modal-caixa { max-width: 780px; }
+.ajustes-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; align-items: center; }
+.volume { display: grid; grid-template-columns: 1fr auto; gap: 3px; margin: 8px 0; }
+.volume input { grid-column: 1 / -1; width: 100%; accent-color: #97630c; }
+.volume output { font-variant-numeric: tabular-nums; }
+.amostra { text-align: center; }
+.mesa-oval.mesa-amostra { width: 100%; min-width: 0; max-width: 260px; height: 156px; margin: 10px auto; border-width: 6px; transform: none; display: flex; gap: 4px; align-items: center; justify-content: center; }
+.mesa-amostra::before, .mesa-amostra::after { display: none; }
+@media (max-width: 640px) {
+  .guia-pagina { grid-template-columns: 1fr; gap: 0; }
+  .guia-pagina h3 { margin-top: 8px; }
+  .ajustes-grid { grid-template-columns: 1fr; gap: 0; }
+  .mesa-oval.mesa-amostra { height: 120px; }
+}
+
 </style>
 </head>
 <body class="abertura-ativa">
@@ -542,7 +564,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 <rect x="470" y="110" width="96" height="70" rx="6" fill="#cfd3d6"/><rect x="478" y="118" width="80" height="54" fill="#1d2a2f"/><path d="M500 110L480 85M540 110L560 85" stroke="#555" stroke-width="3"/>
 <rect x="610" y="110" width="34" height="26" fill="#3d8f9c"/><rect x="654" y="110" width="26" height="26" fill="#d9a014"/><rect x="690" y="116" width="30" height="22" fill="#c0392b"/>
 <g transform="translate(870 130)"><circle r="54" fill="none" stroke="#6b4a30" stroke-width="3"/><g class="gira" fill="#4a3322"><ellipse cy="-28" rx="9" ry="28"/><ellipse cy="28" rx="9" ry="28"/><ellipse cx="-28" rx="28" ry="9"/><ellipse cx="28" rx="28" ry="9"/></g><circle r="8" fill="#2b1d12"/></g>
-<polygon points="640,345 900,345 930,372 615,372" fill="#2f8f4e"/><rect x="615" y="372" width="315" height="14" fill="#a8581e"/><rect x="630" y="386" width="12" height="46" fill="#7a3d12"/><rect x="903" y="386" width="12" height="46" fill="#7a3d12"/><g class="neon-ab"><rect x="378" y="125" width="80" height="34" rx="8" fill="none" stroke="#ff4f6a" stroke-width="3"/><text x="418" y="148" text-anchor="middle" fill="#ff4f6a" font-family="Impact,sans-serif" font-size="16">ABERTO</text></g><circle class="mosca" cx="520" cy="96" r="2.5" fill="#222"/><circle class="bola" cx="700" cy="358" r="6" fill="#fff"/><circle cx="820" cy="358" r="6" fill="#111"/>
+<polygon points="640,345 900,345 930,372 615,372" fill="#2f8f4e"/><rect x="615" y="372" width="315" height="14" fill="#a8581e"/><rect x="630" y="386" width="12" height="46" fill="#7a3d12"/><rect x="903" y="386" width="12" height="46" fill="#7a3d12"/><g class="neon-ab"><rect x="378" y="125" width="80" height="34" rx="8" fill="none" stroke="#55ef87" stroke-width="3"/><text x="418" y="148" text-anchor="middle" fill="#55ef87" font-family="Impact,sans-serif" font-size="16">ABERTO</text></g><circle class="mosca" cx="520" cy="96" r="2.5" fill="#222"/><circle class="bola" cx="700" cy="358" r="6" fill="#fff"/><circle cx="820" cy="358" r="6" fill="#111"/>
 </g><g class="g-laje"><defs><linearGradient id="ceuL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ffd98a"/></linearGradient></defs><rect width="1000" height="600" fill="url(#ceuL)"/><circle cx="740" cy="250" r="70" fill="#fff2b8"/><path d="M0 375V240H60V290H120V200H190V300H260V250H330V310H420V230H480V320H560V260H640V330H720V220H790V300H880V250H1000V375Z" fill="#4a2a3a"/><rect y="375" width="1000" height="225" fill="#bdb5a4"/><path d="M0 440H1000M0 510H1000" stroke="#a39c8d" stroke-width="3"/></g><g class="g-praia"><rect width="1000" height="600" fill="#7fd3ff"/><circle cx="800" cy="120" r="50" fill="#fff2b8"/><rect y="250" width="1000" height="125" fill="#2aa6c9"/><path d="M0 262Q50 250 100 262T200 262T300 262T400 262T500 262T600 262T700 262T800 262T900 262T1000 262" stroke="#fff" stroke-width="4" fill="none"/><rect y="375" width="1000" height="225" fill="#f3d9a0"/><rect x="870" y="230" width="14" height="150" fill="#8a5a2b"/><ellipse cx="877" cy="225" rx="70" ry="18" fill="#2f8f4e"/></g><g class="g-junina"><rect width="1000" height="600" fill="#1f1b4d"/><g fill="#fff"><circle cx="80" cy="160" r="2"/><circle cx="230" cy="120" r="2"/><circle cx="420" cy="170" r="2"/><circle cx="610" cy="130" r="2"/><circle cx="760" cy="180" r="2"/><circle cx="900" cy="120" r="2"/><circle cx="330" cy="230" r="2"/><circle cx="690" cy="240" r="2"/></g><path d="M0 40Q500 110 1000 40" stroke="#eee" fill="none"/><path d="M86 53L114 53L100 87Z" fill="#e5412a"/><path d="M186 62L214 62L200 96Z" fill="#ffd23f"/><path d="M286 69L314 69L300 103Z" fill="#4cc9f0"/><path d="M386 74L414 74L400 108Z" fill="#3da35d"/><path d="M486 75L514 75L500 109Z" fill="#e5412a"/><path d="M586 74L614 74L600 108Z" fill="#ffd23f"/><path d="M686 69L714 69L700 103Z" fill="#4cc9f0"/><path d="M786 62L814 62L800 96Z" fill="#3da35d"/><path d="M886 53L914 53L900 87Z" fill="#e5412a"/><rect y="375" width="1000" height="225" fill="#8d5e3a"/><path d="M0 440H1000M0 510H1000" stroke="#6e4528" stroke-width="3"/></g></svg>
 <svg class="camada c2" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
 <g class="g-boteco"><g><rect x="40" y="70" width="150" height="320" rx="8" fill="#e5412a"/><rect x="56" y="92" width="118" height="250" fill="#2a1612"/><rect x="56" y="92" width="118" height="250" fill="url(#gar)"/><path d="M56 150H174M56 210H174M56 270H174" stroke="#e5412a" stroke-width="5"/></g>
@@ -723,32 +745,39 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 
 <!-- ======================= MODAL: AJUDA ======================= -->
 <div class="sobreposicao escondido" id="modal-ajuda">
-  <div class="modal-caixa">
-    <div class="modal-fechar-linha"><button class="botao secundario" id="ajuda-fechar">Fechar ✕</button></div>
+  <div class="modal-caixa guia">
     <h2>Como jogar</h2>
-    <p>A primeira dupla a marcar <b>12 pontos</b> vence. Os parceiros sentam frente a frente e compartilham o placar.</p>
-    <h3>Da mão à primeira jogada</h3>
-    <p>Cada pessoa recebe três cartas. A carta virada na mesa, a <b>vira</b>, define quais cartas serão as mais fortes desta mão.</p>
-    <p>Passe o dispositivo para quem a tela indicar. Toque nas cartas viradas para revelar sua mão. Clique em uma carta ou arraste-a até a mesa. Cada pessoa joga uma carta por rodada.</p>
-    <h3>Força das cartas</h3>
-    <p>Leia da mais fraca para a mais forte. Entre cartas comuns, só o valor decide.</p>
-    <div class="forca-linha" id="forca-cartas"></div>
-    <p>O valor logo depois da vira vira <b>manilha</b> e vence qualquer carta comum. Se virar 7, todas as damas (Q) são manilhas. Se virar 3, o ciclo recomeça no 4.</p>
-    <p>Entre manilhas, do naipe mais fraco ao mais forte: ♦ ouros, ♠ espadas, ♥ copas e ♣ paus. A manilha de paus é o <b>Zap</b>.</p>
-    <h3>Quem leva os pontos?</h3>
-    <p>A carta mais forte ganha a rodada. Se as duas duplas jogarem cartas de mesma força máxima, a rodada empata. Quem ganhar duas rodadas leva a mão, que começa valendo um ponto.</p>
-    <details><summary>Como os empates decidem a mão?</summary><p>Se uma das duas primeiras rodadas empatar, a dupla que vencer a outra leva a mão. Se cada dupla ganhar uma e a terceira empatar, vale a primeira vitória. Com três empates, vence a dupla que abriu a mão.</p></details>
-    <h3>Pedir truco</h3>
-    <p>Na sua vez, antes de jogar, você pode pedir <b>truco</b> para a mão valer 3. O dispositivo passa à próxima pessoa, que consulta a própria mão e decide.</p>
-    <ul><li><b>Aceitar</b> faz valer o novo valor. Quem estava na vez joga a carta.</li><li><b>Correr</b> encerra a mão e dá à dupla que pediu os pontos que já valiam. Correr do primeiro truco dá 1 ponto.</li><li><b>Aumentar</b> passa o pedido à pessoa seguinte. Depois do truco vem o seis, depois o doze.</li></ul>
-    <h3>Durante a partida</h3>
-    <p>Use <b>Sinal</b> para enviar um gesto ao parceiro. O chat registra os gestos para a mesa. O <b>VAR</b> mostra as jogadas e apostas, e a <b>Caderneta</b> reúne as estatísticas.</p>
-    <p>O jogo salva cada ação neste navegador. Ao voltar, escolha <b>Continuar jogo</b> para retomar da última jogada.</p>
+    <nav class="guia-abas" aria-label="Assuntos do guia">
+      <button class="opt" data-guia="jogada">A jogada</button>
+      <button class="opt" data-guia="pontos">Pontos e truco</button>
+      <button class="opt" data-guia="forca">Força das cartas</button>
+    </nav>
+    <section id="guia-jogada" class="guia-pagina">
+      <div><h3>Monte as duplas</h3><p>Os parceiros sentam frente a frente. A primeira dupla a somar 12 pontos vence. Cada jogador recebe três cartas por mão.</p></div>
+      <div><h3>Na sua vez</h3><p>Passe o dispositivo ao jogador indicado. Toque no verso para revelar a mão e clique numa carta ou arraste-a até a mesa. Cada pessoa joga uma carta por rodada.</p></div>
+      <div><h3>Acompanhe a mesa</h3><p>Use Sinal para avisar o parceiro, o chat para rever os sinais, o VAR para conferir jogadas e a Caderneta para ver os números. Cada ação fica salva neste navegador.</p></div>
+    </section>
+    <section id="guia-pontos" class="guia-pagina" hidden>
+      <div><h3>Rodadas e mãos</h3><p>A carta mais forte ganha a rodada. A dupla que vencer duas rodadas leva a mão, que começa valendo 1 ponto.</p></div>
+      <div><h3>Empates</h3><p>Se as duplas igualarem a maior carta, a rodada empata. Um empate nas duas primeiras rodadas dá a mão a quem vencer a outra. Se a terceira empatar, vale a primeira vitória. Com três empates, ganha quem abriu a mão.</p></div>
+      <div><h3>Truco, seis e doze</h3><p>Antes de jogar, peça truco para a mão valer 3. A próxima pessoa vê suas cartas e pode aceitar, correr ou aumentar para 6 e depois 12. Quem corre entrega os pontos que já valiam antes do pedido.</p></div>
+    </section>
+    <section id="guia-forca" hidden>
+      <h3>Da mais fraca à mais forte</h3><div class="forca-linha" id="forca-cartas"></div>
+      <div class="guia-pagina"><div><h3>Cartas comuns</h3><p>Só o valor decide. Cartas de mesmo valor empatam, mesmo com naipes diferentes.</p></div>
+      <div><h3>Vira e manilha</h3><p>O valor seguinte à vira vence qualquer carta comum. Se virar 7, as damas são manilhas. Depois do 3, volta ao 4.</p></div>
+      <div><h3>Entre manilhas</h3><p>Da mais fraca à mais forte: ♦ ouros, ♠ espadas, ♥ copas e ♣ paus. A de paus é o Zap.</p></div></div>
+    </section>
+    <button class="botao-grande" id="ajuda-fechar">Voltar ao menu</button>
   </div>
 </div>
 
 <div class="sobreposicao escondido" id="modal-perfil"><div class="modal-caixa"><h2 id="perfil-titulo">Personagem</h2><div id="perfil-preview"></div><div id="perfil-opcoes"></div><button class="botao-grande" id="perfil-ok" type="button">Pronto</button></div></div>
-<div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><h3>Som</h3><div class="grp"><button class="opt" id="botao-som">Efeitos ligados</button><button class="opt" id="botao-musica">Música</button></div><div id="estilo-opcoes"></div><button class="botao-grande" id="estilo-ok">Pronto</button><button class="botao-menu creditos-menu" data-abre="modal-creditos">Créditos 🦆</button></div></div>
+<div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><div class="ajustes-grid"><div><h3>Som</h3>
+    <label for="volume-musica" class="volume">Música <output for="volume-musica"></output><input id="volume-musica" type="range" min="0" max="100"></label>
+    <label for="volume-efeitos" class="volume">Efeitos sonoros <output for="volume-efeitos"></output><input id="volume-efeitos" type="range" min="0" max="100"></label>
+    <div id="estilo-opcoes"></div></div>
+    <div class="amostra"><h3>Prévia da mesa</h3><div class="mesa-oval mesa-amostra" id="amostra-cartas"></div></div></div><button class="botao-grande" id="estilo-ok">Pronto</button><button class="botao-menu creditos-menu" data-abre="modal-creditos">Créditos 🦆</button></div></div>
 <nav class="abertura" id="abertura" aria-label="Menu inicial">
   <button class="botao-grande" id="ab-jogar">Novo jogo</button>
   <button class="botao-menu" id="ab-carregar" disabled>Continuar jogo</button>
@@ -1365,7 +1394,22 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   });
   document.getElementById("stats-fechar").addEventListener("click", () => modalStats.classList.add("escondido"));
 
-  document.getElementById("ajuda-fechar").addEventListener("click", () => modalAjuda.classList.add("escondido"));
+  function escolherGuia(id) {
+    for (const botao of modalAjuda.querySelectorAll("[data-guia]")) {
+      const ativo = botao.dataset.guia === id;
+      botao.setAttribute("aria-pressed", String(ativo));
+      document.getElementById("guia-" + botao.dataset.guia).hidden = !ativo;
+    }
+  }
+  modalAjuda.addEventListener("click", (e) => {
+    const aba = e.target.closest("[data-guia]");
+    if (aba) escolherGuia(aba.dataset.guia);
+  });
+  document.getElementById("ajuda-fechar").addEventListener("click", () => {
+    modalAjuda.classList.add("escondido");
+    if (document.body.classList.contains("em-jogo"))
+      document.getElementById("modal-menu").classList.remove("escondido");
+  });
 
   function irParaCadastro(menu = false) {
     mudarTrilha("menu");
@@ -1463,18 +1507,32 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   // ---------------------------------------------------------------------
   const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const PAL = [["#8a5230", "#2b1a10", "#4cc9f0"], ["#e0a878", "#b9b9b9", "#e5412a"], ["#5c3820", "#1b1b1b", "#ffb100"], ["#c68a5c", "#5a3a1c", "#3da35d"]];
-  let efMao = -1, efPedido = "", efPlacar = 0, efFim = false, ctxSom = null, mudo = false;
+  let efMao = -1, efPedido = "", efPlacar = 0, efFim = false, ctxSom = null, ganhoEfeitos = null;
+
+  const volumes = { musica: 100, efeitos: 100 };
+  try {
+    const salvos = JSON.parse(localStorage.getItem("barDoPatoVolumes"));
+    for (const canal of Object.keys(volumes)) {
+      const valor = salvos?.[canal];
+      if (Number.isInteger(valor) && valor >= 0 && valor <= 100) volumes[canal] = valor;
+    }
+  } catch (_) {}
 
   function som(t) {
-    if (mudo) return;
+    if (!volumes.efeitos) return;
     if (t === "truco" || t === "vitoria" || t === "trovao" || t === "corre") abaixarMusica();
     try { ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)(); if (ctxSom.state === "suspended") ctxSom.resume(); } catch (_) { return; }
     const ctx = ctxSom, T = ctx.currentTime;
+    if (!ganhoEfeitos) {
+      ganhoEfeitos = ctx.createGain();
+      ganhoEfeitos.gain.value = volumes.efeitos / 100;
+      ganhoEfeitos.connect(ctx.destination);
+    }
     const tom = (f, d, tipo = "sine", v = .2, w = 0, f2) => {
       const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, T + w);
       if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + w + d);
       g.gain.setValueAtTime(v, T + w); g.gain.exponentialRampToValueAtTime(.001, T + w + d);
-      o.connect(g).connect(ctx.destination); o.start(T + w); o.stop(T + w + d + .02);
+      o.connect(g).connect(ganhoEfeitos); o.start(T + w); o.stop(T + w + d + .02);
     };
     const ruido = (d, v = .2, w = 0, hp = 800) => {
       const n = (ctx.sampleRate * d) | 0, b = ctx.createBuffer(1, n, ctx.sampleRate), a = b.getChannelData(0);
@@ -1482,7 +1540,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
       const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
       s.buffer = b; f.type = "highpass"; f.frequency.value = hp;
       g.gain.setValueAtTime(v, T + w); g.gain.exponentialRampToValueAtTime(.001, T + w + d);
-      s.connect(f).connect(g).connect(ctx.destination); s.start(T + w);
+      s.connect(f).connect(g).connect(ganhoEfeitos); s.start(T + w);
     };
     if (t === "carta") { ruido(.09, .35, 0, 1200); tom(160, .12, "sine", .35, 0, 60); }
     else if (t === "tic") ruido(.04, .12, 0, 3000);
@@ -1493,7 +1551,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     else if (t === "corre") { tom(900, .6, "sine", .25, 0, 150); ruido(.3, .2, .1, 1500); }
     else if (t === "vitoria") [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tom(f, .35, "triangle", .25, i * .14));
   }
-  document.getElementById("botao-som").addEventListener("click", (e) => { mudo = !mudo; e.currentTarget.textContent = mudo ? "Efeitos desligados" : "Efeitos ligados"; });
 
   function voar(el, assento, carta) {
     som("carta");
@@ -1669,10 +1726,12 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   const ESTILOS = [
     ["Mesa", "mesa", [["amarela", "Amarela de boteco"], ["xadrez", "Toalha xadrez"], ["madeira", "Madeira"], ["feltro", "Feltro verde"]]],
     ["Baralho", "baralho", [["classico", "Clássico"], ["neon", "Neon"], ["retro", "Retrô"]]],
-    ["Cenário", "cen", [["boteco", "Boteco"], ["laje", "Churrasco de laje"], ["praia", "Praia"], ["junina", "Festa junina"]]],
   ];
-  const estilo = { mesa: "amarela", baralho: "classico", cen: "boteco" };
+  const estilo = { mesa: "amarela", baralho: "classico" };
   function desenharEstilo() {
+    document.getElementById("amostra-cartas").replaceChildren(
+      elementoCarta(null), elementoCarta({ rotulo: "A", naipe: "copas" })
+    );
     document.getElementById("estilo-opcoes").innerHTML = ESTILOS.map(([t, k, l]) =>
       `<div class="grp"><span>${t}</span>${l.map(([v, x]) => `<button type="button" class="opt${estilo[k] === v ? " on" : ""}" data-k="${k}" data-v="${v}">${x}</button>`).join("")}</div>`).join("");
   }
@@ -1681,7 +1740,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     estilo[b.dataset.k] = b.dataset.v;
     [...document.body.classList].filter((c) => /^(mesa|baralho|cen)-/.test(c)).forEach((c) => document.body.classList.remove(c));
     Object.keys(estilo).forEach((k) => document.body.classList.add(k + "-" + estilo[k]));
-    document.querySelector(".cena").dataset.cen = estilo.cen;
     desenharEstilo();
   });
 
@@ -1755,6 +1813,15 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 
   const botaoCarregar = document.getElementById("ab-carregar");
   const avisoCarregar = document.getElementById("ab-carregar-aviso");
+  function podeContinuar(ultima) {
+    const save = ultima?.retomada;
+    return !!save && ultima.duplaVencedora == null && ultima.mao >= 1 &&
+      [1, VERSAO_SAVE].includes(save.versao) && Number.isInteger(save.semente) &&
+      Array.isArray(save.nomes) && save.nomes.length === 4 &&
+      save.nomes.every(n => typeof n === "string" && n.trim() && new TextEncoder().encode(n).length < NOME_MAX) &&
+      Array.isArray(save.acoes) && typeof save.ponto === "string" && !!save.ponto;
+  }
+
   function atualizarMenuSave() {
     const ultima = dadosBar.ultima;
     const duplas = (ultima?.duplas || []).map((dupla) => dupla.split(" + "));
@@ -1765,7 +1832,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
       placa.textContent = nome.length > 12 ? nome.slice(0, 11) + "…" : nome;
       placa.setAttribute("aria-label", nome);
     });
-    const temSave = !!ultima?.retomada;
+    const temSave = podeContinuar(ultima);
     botaoCarregar.disabled = !temSave;
     document.getElementById("aviso-nova-partida").classList.toggle("escondido", !temSave);
     botaoCarregar.title = temSave ? `Mão ${ultima.mao}, rodada ${ultima.rodada}` : "Nenhuma partida salva";
@@ -1774,12 +1841,8 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 
   botaoCarregar.addEventListener("click", () => {
     const save = dadosBar.ultima?.retomada;
-    if (!wasmExports || !save) return;
+    if (!wasmExports || !podeContinuar(dadosBar.ultima)) return;
     try {
-      if (![1, VERSAO_SAVE].includes(save.versao) || !Number.isInteger(save.semente) ||
-          !Array.isArray(save.nomes) || save.nomes.length !== 4 ||
-          !save.nomes.every((n) => typeof n === "string" && new TextEncoder().encode(n).length < NOME_MAX) ||
-          !Array.isArray(save.acoes)) throw new Error("Formato de save incompatível.");
       wasmExports.motor_reiniciar();
       if (!iniciarMotor(save.nomes, save.semente)) throw new Error("Não foi possível restaurar os jogadores.");
       sinais = [];
@@ -1794,6 +1857,9 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     } catch (_) {
       wasmExports.motor_replay_legado(0);
       wasmExports.motor_reiniciar();
+      dadosBar.ultima.retomada = null;
+      gravarDados();
+      atualizarMenuSave();
       avisoCarregar.textContent = "Não foi possível carregar a partida. Você pode consultar os dados em Última partida.";
       avisoCarregar.classList.remove("escondido");
       return;
@@ -1862,7 +1928,10 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     const a = e.target.closest("[data-abre]");
     if (a) {
       a.closest(".sobreposicao")?.classList.add("escondido");
-      if (a.dataset.abre === "modal-ajuda") desenharForca();
+      if (a.dataset.abre === "modal-ajuda") {
+        escolherGuia("jogada");
+        desenharForca();
+      }
       if (a.dataset.abre === "modal-estilo") desenharEstilo();
       if (a.dataset.abre === "modal-ranking") desenharRanking();
       if (a.dataset.abre === "modal-ultima") desenharUltima();
@@ -1930,15 +1999,14 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     [[0, 69, 4], [4, 72, 2], [6, 76, 2], [8, 72, 8]],
     [[0, 71, 2], [3, 68, 1], [4, 64, 4], [8, 68, 2], [10, 71, 2], [12, 68, 4]],
   ];
-  const NIVEIS = [["🎵", .5, "alta"], ["🎶", .2, "baixa"], ["🔕", 0, "desligada"]];
-  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0, musNivel = 0;
+  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0;
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
   function ctxMus() {
     try { ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return null; }
     if (!mus) {
       const c = ctxSom, comp = c.createDynamicsCompressor();
-      mus = c.createGain(); mus.gain.value = NIVEIS[musNivel][1]; mus.connect(comp).connect(c.destination);
+      mus = c.createGain(); mus.gain.value = (volumes.musica / 200); mus.connect(comp).connect(c.destination);
       atraso = c.createDelay(1); atraso.delayTime.value = PASSO * 3;
       const fb = c.createGain(), molhado = c.createGain(); fb.gain.value = .3; molhado.gain.value = .35;
       atraso.connect(fb).connect(atraso); atraso.connect(molhado).connect(mus);
@@ -1977,21 +2045,21 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     while (musProx < c.currentTime + .15) { agendar(c, musPasso, musProx); musProx += PASSO; musPasso = (musPasso + 1) % 256; }
   }
   function ligarMusicaSintetizada() {
-    if (musNivel === 2 || document.hidden || playerTrilha.hasAttribute("src")) return;
+    if (volumes.musica === 0 || document.hidden || playerTrilha.hasAttribute("src")) return;
     const c = ctxMus(); if (!c) return;
     if (c.state !== "running") {
       c.resume().then(() => { if (c.state === "running") ligarMusicaSintetizada(); }).catch(() => {});
       return;
     }
     if (musTimer) return;
-    mus.gain.value = NIVEIS[musNivel][1];
+    mus.gain.value = (volumes.musica / 200);
     musProx = c.currentTime + .08;
     musTimer = setInterval(tique, 40);
   }
   function pararMusica() { clearInterval(musTimer); musTimer = null; }
   function abaixarMusica() {
-    if (!mus || musNivel === 2 || playerTrilha.hasAttribute("src") || vitoriaTerminou) return;
-    const T = ctxSom.currentTime, v = NIVEIS[musNivel][1];
+    if (!mus || volumes.musica === 0 || playerTrilha.hasAttribute("src") || vitoriaTerminou) return;
+    const T = ctxSom.currentTime, v = (volumes.musica / 200);
     mus.gain.cancelScheduledValues(T); mus.gain.setTargetAtTime(v * .25, T, .05); mus.gain.setTargetAtTime(v, T + 1.6, .4);
   }
   // Uma playlist por momento da mesa. Aproveita as músicas locais sem conexão.
@@ -2013,7 +2081,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   }
 
   function atualizarVolume() {
-    const volume = NIVEIS[musNivel][1];
+    const volume = (volumes.musica / 200);
     playerTrilha.volume = volume;
     if (mus) {
       mus.gain.cancelScheduledValues(ctxSom.currentTime);
@@ -2077,15 +2145,19 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     playerTrilha.load();
     atualizarVolume();
   });
-  const botaoMusica = document.getElementById("botao-musica");
-  function rotulosMusica() {
-    botaoMusica.textContent = "Música " + NIVEIS[musNivel][2];
+  for (const canal of Object.keys(volumes)) {
+    const controle = document.getElementById("volume-" + canal);
+    const saida = controle.labels[0].querySelector("output");
+    controle.value = volumes[canal];
+    saida.value = controle.value + "%";
+    controle.addEventListener("input", () => {
+      volumes[canal] = controle.valueAsNumber;
+      saida.value = controle.value + "%";
+      if (canal === "musica") atualizarVolume();
+      else if (ganhoEfeitos) ganhoEfeitos.gain.value = volumes.efeitos / 100;
+      try { localStorage.setItem("barDoPatoVolumes", JSON.stringify(volumes)); } catch (_) {}
+    });
   }
-  botaoMusica.addEventListener("click", () => {
-    musNivel = (musNivel + 1) % NIVEIS.length;
-    atualizarVolume();
-    rotulosMusica();
-  });
   const retomarMusica = () => {
     if (playerTrilha.paused) atualizarVolume();
   };
@@ -2094,7 +2166,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   document.addEventListener("visibilitychange", atualizarVolume);
   const trilhaLocal = document.getElementById("trilha-local");
   configurarTrilhas(trilhaLocal ? JSON.parse(trilhaLocal.textContent) : []);
-  rotulosMusica();
 
   // Parallax da cena do bar e nomes ao vivo nas placas dos personagens
   const raiz = document.documentElement;

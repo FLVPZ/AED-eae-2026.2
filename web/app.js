@@ -571,7 +571,22 @@
   });
   document.getElementById("stats-fechar").addEventListener("click", () => modalStats.classList.add("escondido"));
 
-  document.getElementById("ajuda-fechar").addEventListener("click", () => modalAjuda.classList.add("escondido"));
+  function escolherGuia(id) {
+    for (const botao of modalAjuda.querySelectorAll("[data-guia]")) {
+      const ativo = botao.dataset.guia === id;
+      botao.setAttribute("aria-pressed", String(ativo));
+      document.getElementById("guia-" + botao.dataset.guia).hidden = !ativo;
+    }
+  }
+  modalAjuda.addEventListener("click", (e) => {
+    const aba = e.target.closest("[data-guia]");
+    if (aba) escolherGuia(aba.dataset.guia);
+  });
+  document.getElementById("ajuda-fechar").addEventListener("click", () => {
+    modalAjuda.classList.add("escondido");
+    if (document.body.classList.contains("em-jogo"))
+      document.getElementById("modal-menu").classList.remove("escondido");
+  });
 
   function irParaCadastro(menu = false) {
     mudarTrilha("menu");
@@ -669,18 +684,32 @@
   // ---------------------------------------------------------------------
   const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const PAL = [["#8a5230", "#2b1a10", "#4cc9f0"], ["#e0a878", "#b9b9b9", "#e5412a"], ["#5c3820", "#1b1b1b", "#ffb100"], ["#c68a5c", "#5a3a1c", "#3da35d"]];
-  let efMao = -1, efPedido = "", efPlacar = 0, efFim = false, ctxSom = null, mudo = false;
+  let efMao = -1, efPedido = "", efPlacar = 0, efFim = false, ctxSom = null, ganhoEfeitos = null;
+
+  const volumes = { musica: 100, efeitos: 100 };
+  try {
+    const salvos = JSON.parse(localStorage.getItem("barDoPatoVolumes"));
+    for (const canal of Object.keys(volumes)) {
+      const valor = salvos?.[canal];
+      if (Number.isInteger(valor) && valor >= 0 && valor <= 100) volumes[canal] = valor;
+    }
+  } catch (_) {}
 
   function som(t) {
-    if (mudo) return;
+    if (!volumes.efeitos) return;
     if (t === "truco" || t === "vitoria" || t === "trovao" || t === "corre") abaixarMusica();
     try { ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)(); if (ctxSom.state === "suspended") ctxSom.resume(); } catch (_) { return; }
     const ctx = ctxSom, T = ctx.currentTime;
+    if (!ganhoEfeitos) {
+      ganhoEfeitos = ctx.createGain();
+      ganhoEfeitos.gain.value = volumes.efeitos / 100;
+      ganhoEfeitos.connect(ctx.destination);
+    }
     const tom = (f, d, tipo = "sine", v = .2, w = 0, f2) => {
       const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, T + w);
       if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + w + d);
       g.gain.setValueAtTime(v, T + w); g.gain.exponentialRampToValueAtTime(.001, T + w + d);
-      o.connect(g).connect(ctx.destination); o.start(T + w); o.stop(T + w + d + .02);
+      o.connect(g).connect(ganhoEfeitos); o.start(T + w); o.stop(T + w + d + .02);
     };
     const ruido = (d, v = .2, w = 0, hp = 800) => {
       const n = (ctx.sampleRate * d) | 0, b = ctx.createBuffer(1, n, ctx.sampleRate), a = b.getChannelData(0);
@@ -688,7 +717,7 @@
       const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
       s.buffer = b; f.type = "highpass"; f.frequency.value = hp;
       g.gain.setValueAtTime(v, T + w); g.gain.exponentialRampToValueAtTime(.001, T + w + d);
-      s.connect(f).connect(g).connect(ctx.destination); s.start(T + w);
+      s.connect(f).connect(g).connect(ganhoEfeitos); s.start(T + w);
     };
     if (t === "carta") { ruido(.09, .35, 0, 1200); tom(160, .12, "sine", .35, 0, 60); }
     else if (t === "tic") ruido(.04, .12, 0, 3000);
@@ -699,7 +728,6 @@
     else if (t === "corre") { tom(900, .6, "sine", .25, 0, 150); ruido(.3, .2, .1, 1500); }
     else if (t === "vitoria") [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tom(f, .35, "triangle", .25, i * .14));
   }
-  document.getElementById("botao-som").addEventListener("click", (e) => { mudo = !mudo; e.currentTarget.textContent = mudo ? "Efeitos desligados" : "Efeitos ligados"; });
 
   function voar(el, assento, carta) {
     som("carta");
@@ -875,10 +903,12 @@
   const ESTILOS = [
     ["Mesa", "mesa", [["amarela", "Amarela de boteco"], ["xadrez", "Toalha xadrez"], ["madeira", "Madeira"], ["feltro", "Feltro verde"]]],
     ["Baralho", "baralho", [["classico", "Clássico"], ["neon", "Neon"], ["retro", "Retrô"]]],
-    ["Cenário", "cen", [["boteco", "Boteco"], ["laje", "Churrasco de laje"], ["praia", "Praia"], ["junina", "Festa junina"]]],
   ];
-  const estilo = { mesa: "amarela", baralho: "classico", cen: "boteco" };
+  const estilo = { mesa: "amarela", baralho: "classico" };
   function desenharEstilo() {
+    document.getElementById("amostra-cartas").replaceChildren(
+      elementoCarta(null), elementoCarta({ rotulo: "A", naipe: "copas" })
+    );
     document.getElementById("estilo-opcoes").innerHTML = ESTILOS.map(([t, k, l]) =>
       `<div class="grp"><span>${t}</span>${l.map(([v, x]) => `<button type="button" class="opt${estilo[k] === v ? " on" : ""}" data-k="${k}" data-v="${v}">${x}</button>`).join("")}</div>`).join("");
   }
@@ -887,7 +917,6 @@
     estilo[b.dataset.k] = b.dataset.v;
     [...document.body.classList].filter((c) => /^(mesa|baralho|cen)-/.test(c)).forEach((c) => document.body.classList.remove(c));
     Object.keys(estilo).forEach((k) => document.body.classList.add(k + "-" + estilo[k]));
-    document.querySelector(".cena").dataset.cen = estilo.cen;
     desenharEstilo();
   });
 
@@ -961,6 +990,15 @@
 
   const botaoCarregar = document.getElementById("ab-carregar");
   const avisoCarregar = document.getElementById("ab-carregar-aviso");
+  function podeContinuar(ultima) {
+    const save = ultima?.retomada;
+    return !!save && ultima.duplaVencedora == null && ultima.mao >= 1 &&
+      [1, VERSAO_SAVE].includes(save.versao) && Number.isInteger(save.semente) &&
+      Array.isArray(save.nomes) && save.nomes.length === 4 &&
+      save.nomes.every(n => typeof n === "string" && n.trim() && new TextEncoder().encode(n).length < NOME_MAX) &&
+      Array.isArray(save.acoes) && typeof save.ponto === "string" && !!save.ponto;
+  }
+
   function atualizarMenuSave() {
     const ultima = dadosBar.ultima;
     const duplas = (ultima?.duplas || []).map((dupla) => dupla.split(" + "));
@@ -971,7 +1009,7 @@
       placa.textContent = nome.length > 12 ? nome.slice(0, 11) + "…" : nome;
       placa.setAttribute("aria-label", nome);
     });
-    const temSave = !!ultima?.retomada;
+    const temSave = podeContinuar(ultima);
     botaoCarregar.disabled = !temSave;
     document.getElementById("aviso-nova-partida").classList.toggle("escondido", !temSave);
     botaoCarregar.title = temSave ? `Mão ${ultima.mao}, rodada ${ultima.rodada}` : "Nenhuma partida salva";
@@ -980,12 +1018,8 @@
 
   botaoCarregar.addEventListener("click", () => {
     const save = dadosBar.ultima?.retomada;
-    if (!wasmExports || !save) return;
+    if (!wasmExports || !podeContinuar(dadosBar.ultima)) return;
     try {
-      if (![1, VERSAO_SAVE].includes(save.versao) || !Number.isInteger(save.semente) ||
-          !Array.isArray(save.nomes) || save.nomes.length !== 4 ||
-          !save.nomes.every((n) => typeof n === "string" && new TextEncoder().encode(n).length < NOME_MAX) ||
-          !Array.isArray(save.acoes)) throw new Error("Formato de save incompatível.");
       wasmExports.motor_reiniciar();
       if (!iniciarMotor(save.nomes, save.semente)) throw new Error("Não foi possível restaurar os jogadores.");
       sinais = [];
@@ -1000,6 +1034,9 @@
     } catch (_) {
       wasmExports.motor_replay_legado(0);
       wasmExports.motor_reiniciar();
+      dadosBar.ultima.retomada = null;
+      gravarDados();
+      atualizarMenuSave();
       avisoCarregar.textContent = "Não foi possível carregar a partida. Você pode consultar os dados em Última partida.";
       avisoCarregar.classList.remove("escondido");
       return;
@@ -1068,7 +1105,10 @@
     const a = e.target.closest("[data-abre]");
     if (a) {
       a.closest(".sobreposicao")?.classList.add("escondido");
-      if (a.dataset.abre === "modal-ajuda") desenharForca();
+      if (a.dataset.abre === "modal-ajuda") {
+        escolherGuia("jogada");
+        desenharForca();
+      }
       if (a.dataset.abre === "modal-estilo") desenharEstilo();
       if (a.dataset.abre === "modal-ranking") desenharRanking();
       if (a.dataset.abre === "modal-ultima") desenharUltima();
@@ -1136,15 +1176,14 @@
     [[0, 69, 4], [4, 72, 2], [6, 76, 2], [8, 72, 8]],
     [[0, 71, 2], [3, 68, 1], [4, 64, 4], [8, 68, 2], [10, 71, 2], [12, 68, 4]],
   ];
-  const NIVEIS = [["🎵", .5, "alta"], ["🎶", .2, "baixa"], ["🔕", 0, "desligada"]];
-  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0, musNivel = 0;
+  let mus = null, lead = null, atraso = null, ruidoBuf = null, musTimer = null, musProx = 0, musPasso = 0;
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
   function ctxMus() {
     try { ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return null; }
     if (!mus) {
       const c = ctxSom, comp = c.createDynamicsCompressor();
-      mus = c.createGain(); mus.gain.value = NIVEIS[musNivel][1]; mus.connect(comp).connect(c.destination);
+      mus = c.createGain(); mus.gain.value = (volumes.musica / 200); mus.connect(comp).connect(c.destination);
       atraso = c.createDelay(1); atraso.delayTime.value = PASSO * 3;
       const fb = c.createGain(), molhado = c.createGain(); fb.gain.value = .3; molhado.gain.value = .35;
       atraso.connect(fb).connect(atraso); atraso.connect(molhado).connect(mus);
@@ -1183,21 +1222,21 @@
     while (musProx < c.currentTime + .15) { agendar(c, musPasso, musProx); musProx += PASSO; musPasso = (musPasso + 1) % 256; }
   }
   function ligarMusicaSintetizada() {
-    if (musNivel === 2 || document.hidden || playerTrilha.hasAttribute("src")) return;
+    if (volumes.musica === 0 || document.hidden || playerTrilha.hasAttribute("src")) return;
     const c = ctxMus(); if (!c) return;
     if (c.state !== "running") {
       c.resume().then(() => { if (c.state === "running") ligarMusicaSintetizada(); }).catch(() => {});
       return;
     }
     if (musTimer) return;
-    mus.gain.value = NIVEIS[musNivel][1];
+    mus.gain.value = (volumes.musica / 200);
     musProx = c.currentTime + .08;
     musTimer = setInterval(tique, 40);
   }
   function pararMusica() { clearInterval(musTimer); musTimer = null; }
   function abaixarMusica() {
-    if (!mus || musNivel === 2 || playerTrilha.hasAttribute("src") || vitoriaTerminou) return;
-    const T = ctxSom.currentTime, v = NIVEIS[musNivel][1];
+    if (!mus || volumes.musica === 0 || playerTrilha.hasAttribute("src") || vitoriaTerminou) return;
+    const T = ctxSom.currentTime, v = (volumes.musica / 200);
     mus.gain.cancelScheduledValues(T); mus.gain.setTargetAtTime(v * .25, T, .05); mus.gain.setTargetAtTime(v, T + 1.6, .4);
   }
   // Uma playlist por momento da mesa. Aproveita as músicas locais sem conexão.
@@ -1219,7 +1258,7 @@
   }
 
   function atualizarVolume() {
-    const volume = NIVEIS[musNivel][1];
+    const volume = (volumes.musica / 200);
     playerTrilha.volume = volume;
     if (mus) {
       mus.gain.cancelScheduledValues(ctxSom.currentTime);
@@ -1283,15 +1322,19 @@
     playerTrilha.load();
     atualizarVolume();
   });
-  const botaoMusica = document.getElementById("botao-musica");
-  function rotulosMusica() {
-    botaoMusica.textContent = "Música " + NIVEIS[musNivel][2];
+  for (const canal of Object.keys(volumes)) {
+    const controle = document.getElementById("volume-" + canal);
+    const saida = controle.labels[0].querySelector("output");
+    controle.value = volumes[canal];
+    saida.value = controle.value + "%";
+    controle.addEventListener("input", () => {
+      volumes[canal] = controle.valueAsNumber;
+      saida.value = controle.value + "%";
+      if (canal === "musica") atualizarVolume();
+      else if (ganhoEfeitos) ganhoEfeitos.gain.value = volumes.efeitos / 100;
+      try { localStorage.setItem("barDoPatoVolumes", JSON.stringify(volumes)); } catch (_) {}
+    });
   }
-  botaoMusica.addEventListener("click", () => {
-    musNivel = (musNivel + 1) % NIVEIS.length;
-    atualizarVolume();
-    rotulosMusica();
-  });
   const retomarMusica = () => {
     if (playerTrilha.paused) atualizarVolume();
   };
@@ -1300,7 +1343,6 @@
   document.addEventListener("visibilitychange", atualizarVolume);
   const trilhaLocal = document.getElementById("trilha-local");
   configurarTrilhas(trilhaLocal ? JSON.parse(trilhaLocal.textContent) : []);
-  rotulosMusica();
 
   // Parallax da cena do bar e nomes ao vivo nas placas dos personagens
   const raiz = document.documentElement;
