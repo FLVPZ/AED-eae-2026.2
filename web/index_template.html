@@ -55,7 +55,7 @@ __CSS__
 <!-- ======================= TELA DE CADASTRO ======================= -->
 <div id="tela-cadastro" class="tela-cadastro escondido">
   <h2>Quem senta na mesa?</h2>
-  <p id="aviso-nova-partida" class="aviso-carregar escondido">Ao abrir uma nova mesa, ela substitui a partida salva para carregar. As estatísticas anteriores continuam no mural.</p>
+  <p id="aviso-nova-partida" class="aviso-carregar escondido">Ao abrir uma nova mesa, ela substitui a partida salva para carregar. As estatísticas anteriores ficam na caderneta.</p>
   <form id="form-cadastro">
     <div class="campo-dupla">
       <span class="rotulo-dupla d1">Dupla 1</span>
@@ -198,10 +198,13 @@ __CSS__
 
 <!-- ======================= MODAL: ESTATISTICAS / CADERNETA ======================= -->
 <div class="sobreposicao escondido" id="modal-stats">
-  <div class="modal-caixa">
-    <div class="modal-fechar-linha"><button class="botao secundario" id="stats-fechar">Fechar ✕</button></div>
+  <div class="modal-caixa modal-dados">
     <h2>Caderneta do Bar</h2>
+    <label class="busca-caderneta">Buscar jogador pelo nome
+      <input id="stats-busca" type="search" placeholder="Digite um nome" autocomplete="off">
+    </label>
     <div id="stats-conteudo"></div>
+    <button class="botao-grande" data-fecha type="button">Fechar</button>
   </div>
 </div>
 
@@ -243,6 +246,7 @@ __CSS__
 <nav class="abertura" id="abertura" aria-label="Menu inicial">
   <button class="botao-menu" id="ab-jogar">Novo jogo</button>
   <button class="botao-menu" id="ab-carregar" disabled>Continuar jogo<small id="ab-progresso"></small></button>
+  <button class="botao-menu" data-abre="modal-stats">Caderneta</button>
   <button class="botao-menu" data-abre="modal-murais">Murais</button>
   <button class="botao-menu" data-abre="modal-ajuda">Como jogar</button>
   <button class="botao-menu" data-abre="modal-estilo">Configurações</button>

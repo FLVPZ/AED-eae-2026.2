@@ -9,7 +9,7 @@ Jogo de Truco Paulista para quatro jogadores em duas duplas. Vence a primeira du
 3. Abra `web/dist/index.html` no Chrome ou Edge. O jogo funciona offline, sem instalação.
 4. Clique em **Novo jogo**, informe os quatro nomes e escolha **Abrir a mesa**. As regras ficam em **Como jogar**.
 
-O jogo salva a partida e o ranking no perfil do navegador. Para retomar, abra o mesmo arquivo no mesmo navegador e clique em **Continuar jogo**.
+O jogo salva a partida, a caderneta e o ranking no perfil do navegador. No menu inicial, abra **Caderneta** para buscar um jogador pelo nome. Para retomar, abra o mesmo arquivo no mesmo navegador e clique em **Continuar jogo**.
 
 <details>
 <summary>Como rodar no terminal (C99)</summary>

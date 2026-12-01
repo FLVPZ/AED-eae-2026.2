@@ -384,7 +384,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   background: var(--neon); border-color: #825d16;
 }
 .abertura #ab-carregar small:not(:empty) { display: block; margin-top: 2px; font-weight: 500; }
-.abertura [data-abre="modal-murais"] { margin-top: 8px; }
+.abertura [data-abre="modal-stats"] { margin-top: 8px; }
 .botao-menu { padding: 12px 14px; border: 3px solid var(--tinta); border-radius: 12px; background: var(--creme); color: var(--tinta); font: 700 1rem var(--texto); text-align: left; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
 .botao-menu:hover { background: #fff; }
 .botao-menu:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.4); }
@@ -482,6 +482,11 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .lista-chat { padding-inline-start: 1.4em; }
 .lista-chat li { padding: 6px 0; overflow-wrap: anywhere; }
 .modal-dados { max-width: 760px; }
+.busca-caderneta { display: grid; gap: 6px; margin: 14px 0; font-weight: 700; }
+.busca-caderneta input {
+  width: 100%; padding: 10px; border: 2px solid var(--tinta);
+  border-radius: 8px; font: inherit; font-weight: 400;
+}
 .rolagem-tabela { overflow-x: auto; }
 .botoes-ultima { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
 #modal-sair { z-index: 75; }
@@ -490,7 +495,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .aviso-carregar { margin: 0; padding: 8px; border-radius: 8px; color: var(--tinta); background: var(--creme); }
 
 .logo-bar { margin: 0; line-height: 1.25; }
-@media (min-width: 561px) and (min-height: 560px) {
+@media (min-width: 561px) and (min-height: 620px) {
   .abertura-ativa .abertura { position: absolute; top: 50vh; right: 5vw; transform: translateY(-50%); margin: 0; }
 }
 .abertura button:disabled { background: #dbd1bb; color: #625644; cursor: default; }
@@ -610,7 +615,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 <!-- ======================= TELA DE CADASTRO ======================= -->
 <div id="tela-cadastro" class="tela-cadastro escondido">
   <h2>Quem senta na mesa?</h2>
-  <p id="aviso-nova-partida" class="aviso-carregar escondido">Ao abrir uma nova mesa, ela substitui a partida salva para carregar. As estatísticas anteriores continuam no mural.</p>
+  <p id="aviso-nova-partida" class="aviso-carregar escondido">Ao abrir uma nova mesa, ela substitui a partida salva para carregar. As estatísticas anteriores ficam na caderneta.</p>
   <form id="form-cadastro">
     <div class="campo-dupla">
       <span class="rotulo-dupla d1">Dupla 1</span>
@@ -753,10 +758,13 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 
 <!-- ======================= MODAL: ESTATISTICAS / CADERNETA ======================= -->
 <div class="sobreposicao escondido" id="modal-stats">
-  <div class="modal-caixa">
-    <div class="modal-fechar-linha"><button class="botao secundario" id="stats-fechar">Fechar ✕</button></div>
+  <div class="modal-caixa modal-dados">
     <h2>Caderneta do Bar</h2>
+    <label class="busca-caderneta">Buscar jogador pelo nome
+      <input id="stats-busca" type="search" placeholder="Digite um nome" autocomplete="off">
+    </label>
     <div id="stats-conteudo"></div>
+    <button class="botao-grande" data-fecha type="button">Fechar</button>
   </div>
 </div>
 
@@ -798,6 +806,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 <nav class="abertura" id="abertura" aria-label="Menu inicial">
   <button class="botao-menu" id="ab-jogar">Novo jogo</button>
   <button class="botao-menu" id="ab-carregar" disabled>Continuar jogo<small id="ab-progresso"></small></button>
+  <button class="botao-menu" data-abre="modal-stats">Caderneta</button>
   <button class="botao-menu" data-abre="modal-murais">Murais</button>
   <button class="botao-menu" data-abre="modal-ajuda">Como jogar</button>
   <button class="botao-menu" data-abre="modal-estilo">Configurações</button>
@@ -1021,6 +1030,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   const varConteudo = document.getElementById("var-conteudo");
   const modalStats = document.getElementById("modal-stats");
   const statsConteudo = document.getElementById("stats-conteudo");
+  const statsBusca = document.getElementById("stats-busca");
   const modalAjuda = document.getElementById("modal-ajuda");
 
   const elTrofeuTexto = document.getElementById("fim-vencedor");
@@ -1408,11 +1418,28 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     });
     return html + "</tbody></table></div>";
   }
-  botaoStats.addEventListener("click", () => {
-    statsConteudo.innerHTML = tabelaStats(obterStats());
+  function textoParaBusca(nome) {
+    return nome.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/\p{M}/gu, "");
+  }
+
+  function desenharCaderneta() {
+    const busca = textoParaBusca(statsBusca.value);
+    const lista = rankingComUltima().filter(p => textoParaBusca(p.nome).includes(busca))
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    statsConteudo.innerHTML = lista.length ? tabelaStats(lista, true) : busca
+      ? '<p role="status">Nenhum jogador encontrado.</p>'
+      : '<p role="status">A caderneta ainda está vazia. Abra uma mesa para cadastrar os jogadores.</p>';
+  }
+
+  function abrirCaderneta() {
+    statsBusca.value = "";
+    desenharCaderneta();
     modalStats.classList.remove("escondido");
-  });
-  document.getElementById("stats-fechar").addEventListener("click", () => modalStats.classList.add("escondido"));
+    statsBusca.focus();
+  }
+
+  botaoStats.addEventListener("click", abrirCaderneta);
+  statsBusca.addEventListener("input", desenharCaderneta);
 
   function escolherGuia(id) {
     for (const botao of modalAjuda.querySelectorAll("[data-guia]")) {
@@ -1954,6 +1981,10 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
         desenharForca();
       }
       if (a.dataset.abre === "modal-estilo") desenharEstilo();
+      if (a.dataset.abre === "modal-stats") {
+        abrirCaderneta();
+        return;
+      }
       if (a.dataset.abre === "modal-ranking") desenharRanking();
       if (a.dataset.abre === "modal-ultima") desenharUltima();
       document.getElementById(a.dataset.abre).classList.remove("escondido");
@@ -1962,7 +1993,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     if (f) f.closest(".sobreposicao").classList.add("escondido");
   });
   document.getElementById("ranking-limpar").addEventListener("click", () => {
-    if (!confirm("Limpar os dados acumulados do mural? O registro da última partida será mantido.")) return;
+    if (!confirm("Limpar os dados acumulados do mural e da caderneta? O registro da última partida será mantido.")) return;
     dadosBar.ranking = [];
     if (dadosBar.ultima) dadosBar.ultima.foraDoRanking = true;
     gravarDados();

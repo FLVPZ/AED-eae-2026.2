@@ -178,6 +178,7 @@
   const varConteudo = document.getElementById("var-conteudo");
   const modalStats = document.getElementById("modal-stats");
   const statsConteudo = document.getElementById("stats-conteudo");
+  const statsBusca = document.getElementById("stats-busca");
   const modalAjuda = document.getElementById("modal-ajuda");
 
   const elTrofeuTexto = document.getElementById("fim-vencedor");
@@ -565,11 +566,28 @@
     });
     return html + "</tbody></table></div>";
   }
-  botaoStats.addEventListener("click", () => {
-    statsConteudo.innerHTML = tabelaStats(obterStats());
+  function textoParaBusca(nome) {
+    return nome.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/\p{M}/gu, "");
+  }
+
+  function desenharCaderneta() {
+    const busca = textoParaBusca(statsBusca.value);
+    const lista = rankingComUltima().filter(p => textoParaBusca(p.nome).includes(busca))
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    statsConteudo.innerHTML = lista.length ? tabelaStats(lista, true) : busca
+      ? '<p role="status">Nenhum jogador encontrado.</p>'
+      : '<p role="status">A caderneta ainda está vazia. Abra uma mesa para cadastrar os jogadores.</p>';
+  }
+
+  function abrirCaderneta() {
+    statsBusca.value = "";
+    desenharCaderneta();
     modalStats.classList.remove("escondido");
-  });
-  document.getElementById("stats-fechar").addEventListener("click", () => modalStats.classList.add("escondido"));
+    statsBusca.focus();
+  }
+
+  botaoStats.addEventListener("click", abrirCaderneta);
+  statsBusca.addEventListener("input", desenharCaderneta);
 
   function escolherGuia(id) {
     for (const botao of modalAjuda.querySelectorAll("[data-guia]")) {
@@ -1111,6 +1129,10 @@
         desenharForca();
       }
       if (a.dataset.abre === "modal-estilo") desenharEstilo();
+      if (a.dataset.abre === "modal-stats") {
+        abrirCaderneta();
+        return;
+      }
       if (a.dataset.abre === "modal-ranking") desenharRanking();
       if (a.dataset.abre === "modal-ultima") desenharUltima();
       document.getElementById(a.dataset.abre).classList.remove("escondido");
@@ -1119,7 +1141,7 @@
     if (f) f.closest(".sobreposicao").classList.add("escondido");
   });
   document.getElementById("ranking-limpar").addEventListener("click", () => {
-    if (!confirm("Limpar os dados acumulados do mural? O registro da última partida será mantido.")) return;
+    if (!confirm("Limpar os dados acumulados do mural e da caderneta? O registro da última partida será mantido.")) return;
     dadosBar.ranking = [];
     if (dadosBar.ultima) dadosBar.ultima.foraDoRanking = true;
     gravarDados();
