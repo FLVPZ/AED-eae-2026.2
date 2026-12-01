@@ -1292,7 +1292,7 @@
   };
   try {
     const salvo = localStorage.getItem("barDoPatoJukebox");
-    if (Object.hasOwn(estilosMusicais, salvo)) jukebox.value = salvo;
+    if (salvo === "original" || Object.hasOwn(estilosMusicais, salvo)) jukebox.value = salvo;
   } catch (_) {}
   jukebox.addEventListener("change", () => {
     try { localStorage.setItem("barDoPatoJukebox", jukebox.value); } catch (_) {}

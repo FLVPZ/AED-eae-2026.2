@@ -803,8 +803,8 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 <div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><div class="ajustes-grid"><div><h3>Som</h3>
     <label class="volume" for="jukebox">Jukebox
       <select id="jukebox">
-        <option value="original">Trilha do jogo</option>
-        <option value="sertanejo">Sertanejo</option>
+        <option value="original">Game</option>
+        <option value="sertanejo" selected>Sertanejo</option>
         <option value="samba">Samba e pagode</option>
         <option value="rock">Rock</option>
       </select>
@@ -2165,7 +2165,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   };
   try {
     const salvo = localStorage.getItem("barDoPatoJukebox");
-    if (Object.hasOwn(estilosMusicais, salvo)) jukebox.value = salvo;
+    if (salvo === "original" || Object.hasOwn(estilosMusicais, salvo)) jukebox.value = salvo;
   } catch (_) {}
   jukebox.addEventListener("change", () => {
     try { localStorage.setItem("barDoPatoJukebox", jukebox.value); } catch (_) {}
