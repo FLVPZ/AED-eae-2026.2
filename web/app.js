@@ -1241,22 +1241,29 @@
     mus.gain.cancelScheduledValues(T); mus.gain.setTargetAtTime(v * .25, T, .05); mus.gain.setTargetAtTime(v, T + 1.6, .4);
   }
   // Uma playlist por momento da mesa. Aproveita as músicas locais sem conexão.
-  const GRUPOS_TRILHA = /^(menu|partida|pediramtruco|trucode3|trucode6|trucode12|fimdejogo)_([1-9]\d*)\.mp3$/i;
+  // Grupos: menu, partida, truco (pedidos de 3 e 6), pediramtrucoetrucode12, fimdejogo.
+  const GRUPOS_TRILHA = /^(menu|partida|truco|pediramtrucoetrucode12|fimdejogo)_([1-9]\d*)\.mp3$/i;
   const playerTrilha = new Audio();
   playerTrilha.preload = "none";
   const playlists = new Map();
-  const proximaFaixa = new Map();
-  let grupoTrilha = "menu";
+  const sacolas = new Map();   // faixas ainda não tocadas de cada grupo (ordem aleatória)
+  const ultimaFaixa = new Map();
+  const botaoPular = document.getElementById("pular-musica");
+  // "chave" identifica o momento: o grupo, e no truco também o nível (3 ou 6).
+  // Enquanto a chave não muda a música continua; mudou, sorteia outra faixa.
+  let chaveTrilha = "menu";
   let vitoriaTerminou = false;
 
   function trilhaDaMesa(estado) {
     if (estado.fase === "fim_partida") return "fimdejogo";
-    if (estado.fase === "negociacao") return "pediramtruco";
-    if ([3, 6, 12].includes(estado.valor_mao) && estado.fase !== "mao_concluida") {
-      return "trucode" + estado.valor_mao;
-    }
+    let nivel = 0;
+    if (estado.fase === "negociacao" && estado.negociacao) nivel = estado.negociacao.valor_pedido;
+    else if ([3, 6, 12].includes(estado.valor_mao) && estado.fase !== "mao_concluida") nivel = estado.valor_mao;
+    if (nivel === 12) return "pediramtrucoetrucode12";
+    if (nivel === 3 || nivel === 6) return "truco:" + nivel;
     return "partida";
   }
+  const grupoDaChave = (chave) => chave.split(":")[0];
 
   function atualizarVolume() {
     const volume = (volumes.musica / 200);
@@ -1273,30 +1280,50 @@
     } else if (!vitoriaTerminou) ligarMusicaSintetizada();
   }
 
+  // Sorteio sem repetição: esvazia uma "sacola" embaralhada antes de repetir faixa,
+  // e nunca repete a faixa que acabou de tocar.
+  function sortearFaixa(grupo, faixas) {
+    let sacola = sacolas.get(grupo);
+    if (!sacola || !sacola.length) {
+      sacola = faixas.slice();
+      for (let i = sacola.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [sacola[i], sacola[j]] = [sacola[j], sacola[i]];
+      }
+      const ult = ultimaFaixa.get(grupo);
+      if (sacola.length > 1 && sacola[sacola.length - 1] === ult) sacola.unshift(sacola.pop());
+      sacolas.set(grupo, sacola);
+    }
+    const faixa = sacola.pop();
+    ultimaFaixa.set(grupo, faixa);
+    return faixa;
+  }
+
   function carregarFaixa() {
-    const faixas = playlists.get(grupoTrilha) || playlists.get(grupoTrilha === "menu" ? "menu" : "partida");
+    const grupo = grupoDaChave(chaveTrilha);
+    const faixas = playlists.get(grupo) || playlists.get(grupo === "menu" ? "menu" : "partida");
     if (faixas?.length) {
-      const faixa = proximaFaixa.get(faixas) || 0;
-      proximaFaixa.set(faixas, (faixa + 1) % faixas.length);
       pararMusica();
-      playerTrilha.src = faixas[faixa].url;
+      playerTrilha.src = sortearFaixa(grupo, faixas).url;
     } else {
       playerTrilha.removeAttribute("src");
       playerTrilha.load();
     }
+    botaoPular.classList.toggle("escondido", !faixas?.length);
     atualizarVolume();
   }
 
-  function mudarTrilha(grupo) {
-    if (grupo === grupoTrilha) return;
-    grupoTrilha = grupo;
+  function mudarTrilha(chave) {
+    if (chave === chaveTrilha) return;
+    chaveTrilha = chave;
     vitoriaTerminou = false;
     carregarFaixa();
   }
 
   function configurarTrilhas(arquivos) {
     playlists.clear();
-    proximaFaixa.clear();
+    sacolas.clear();
+    ultimaFaixa.clear();
     for (const { nome, url } of arquivos) {
       const correspondencia = GRUPOS_TRILHA.exec(nome);
       if (!correspondencia) continue;
@@ -1304,13 +1331,17 @@
       if (!playlists.has(grupo)) playlists.set(grupo, []);
       playlists.get(grupo).push({ url, ordem: Number(correspondencia[2]) });
     }
-    for (const faixas of playlists.values()) faixas.sort((a, b) => a.ordem - b.ordem);
     vitoriaTerminou = false;
     carregarFaixa();
   }
 
+  botaoPular.addEventListener("click", () => {
+    vitoriaTerminou = false;
+    carregarFaixa();
+  });
+
   playerTrilha.addEventListener("ended", () => {
-    if (grupoTrilha !== "fimdejogo") carregarFaixa();
+    if (grupoDaChave(chaveTrilha) !== "fimdejogo") carregarFaixa();
     else {
       vitoriaTerminou = true;
       playerTrilha.removeAttribute("src");
