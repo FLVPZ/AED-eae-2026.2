@@ -15,7 +15,7 @@ A interface de navegador utiliza o código C compilado para WebAssembly. A vers�
 
 Jogadores 1 e 3 são parceiros; jogadores 2 e 4 formam a outra dupla. O **Chat de sinais** mostra os sinais enviados na mesa. Quando alguém pede truco, somente a próxima pessoa da mesa pode consultar a própria mão antes de decidir. A mesa fica visível até clicar em **Continuar**.
 
-A música começa no volume alto e pode ser ajustada em **Configurações**. Se o navegador aguardar interação, clique no jogo para liberar o áudio.
+Mantenha a pasta `audio` ao lado de `index.html` para ouvir as 18 faixas incluídas. A trilha muda entre menu, partida, pedido de truco, mãos de 3, 6 ou 12 pontos e vitória. A música começa no volume alto e pode ser ajustada em **Configurações**. Se o navegador aguardar interação, clique no jogo para liberar o áudio.
 
 ## Dados e estatísticas
 
