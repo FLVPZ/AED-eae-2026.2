@@ -15,11 +15,11 @@ A interface de navegador utiliza o código C compilado para WebAssembly. A vers�
 
 Jogadores 1 e 3 são parceiros; jogadores 2 e 4 formam a outra dupla. O **Chat de sinais** mostra os sinais enviados na mesa. Quando alguém pede truco, somente a próxima pessoa da mesa pode consultar a própria mão antes de decidir. A mesa fica visível até clicar em **Continuar**.
 
-Mantenha a pasta `audio` ao lado de `index.html` para ouvir as 18 faixas incluídas. A trilha muda entre menu, partida, pedido de truco, mãos de 3, 6 ou 12 pontos e vitória. A música começa no volume alto e pode ser ajustada em **Configurações**. Se o navegador aguardar interação, clique no jogo para liberar o áudio.
+Mantenha a pasta `audio` ao lado de `index.html` para ouvir as 18 faixas incluídas. A trilha muda entre menu, partida, pedido de truco, mãos de 3, 6 ou 12 pontos e vitória. A música começa no volume alto e tem um controle de volume independente dos efeitos sonoros em **Configurações**. Se o navegador aguardar interação, clique no jogo para liberar o áudio.
 
 ## Dados e estatísticas
 
-- **Navegador:** o jogo salva automaticamente após cada ação. No menu, escolha **Continuar jogo** para continuar da mesma rodada e jogada, ou **Novo jogo** para começar outra. Há um único save: abrir uma nova mesa substitui o anterior. Em **Murais**, **Última partida** mostra placar, caderneta, VAR e sinais; o **Mural de ranking** acumula os contadores por jogador. Partidas interrompidas não somam vitórias nem partidas concluídas. Os dados persistem no mesmo navegador se ele permitir armazenamento local.
+- **Navegador:** o jogo salva automaticamente após cada ação. No menu, escolha **Continuar jogo** para continuar da mesma rodada e jogada, ou **Novo jogo** para começar outra. Há um único save: abrir uma nova mesa substitui o anterior. Em **Murais**, **Última partida** mostra placar, caderneta, VAR e sinais; o **Mural de ranking** acumula os contadores por jogador. Partidas interrompidas não somam vitórias nem partidas concluídas. O ranking e a última partida ficam no armazenamento local do perfil do navegador. Copiar o ZIP para outro PC não leva esses dados. **Continuar jogo** aparece quando há uma partida em andamento salva.
 - **Terminal:** `caderneta.txt` guarda os contadores por jogador; `historico.txt` registra participantes, negociações, rodadas e resultados. Pedidos e respostas são salvos na hora; resultados, ao fim da mão.
 - **Taxa de fuga:** `corridos / recebidos × 100`. Sem pedidos recebidos, a interface informa essa condição.
 
