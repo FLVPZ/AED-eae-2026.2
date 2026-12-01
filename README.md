@@ -19,7 +19,7 @@ Mantenha a pasta `audio` ao lado de `index.html` para ouvir as 18 faixas incluí
 
 ## Dados e estatísticas
 
-- **Navegador:** o jogo salva automaticamente após cada ação. No menu, escolha **Continuar jogo** para continuar da mesma rodada e jogada, ou **Novo jogo** para começar outra. Há um único save: abrir uma nova mesa substitui o anterior. Em **Murais**, **Última partida** mostra placar, caderneta, VAR e sinais; o **Mural de ranking** acumula os contadores por jogador. Partidas interrompidas não somam vitórias nem partidas concluídas. O ranking e a última partida ficam no armazenamento local do perfil do navegador. Copiar o ZIP para outro PC não leva esses dados. **Continuar jogo** aparece quando há uma partida em andamento salva.
+- **Navegador:** o jogo salva automaticamente após cada ação. No menu, escolha **Continuar jogo** para continuar da mesma rodada e jogada, ou **Novo jogo** para começar outra. Há um único save: abrir uma nova mesa substitui o anterior. Em **Murais**, **Última partida** mostra placar, caderneta, VAR e sinais; o **Mural de ranking** acumula os contadores por jogador. Partidas interrompidas não somam vitórias nem partidas concluídas. O ranking e a última partida ficam no armazenamento local do perfil do navegador. Copiar o ZIP para outro PC não leva esses dados. **Continuar jogo** fica habilitado quando há uma partida em andamento salva.
 - **Terminal:** `caderneta.txt` guarda os contadores por jogador; `historico.txt` registra participantes, negociações, rodadas e resultados. Pedidos e respostas são salvos na hora; resultados, ao fim da mão.
 - **Taxa de fuga:** `corridos / recebidos × 100`. Sem pedidos recebidos, a interface informa essa condição.
 

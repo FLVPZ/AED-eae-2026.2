@@ -1010,7 +1010,6 @@
       placa.setAttribute("aria-label", nome);
     });
     const temSave = podeContinuar(ultima);
-    botaoCarregar.hidden = !temSave;
     botaoCarregar.disabled = !temSave;
     document.getElementById("aviso-nova-partida").classList.toggle("escondido", !temSave);
     botaoCarregar.title = temSave ? `Mão ${ultima.mao}, rodada ${ultima.rodada}` : "Nenhuma partida salva";
