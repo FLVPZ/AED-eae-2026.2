@@ -544,3 +544,12 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   .ajustes-grid { grid-template-columns: 1fr; gap: 0; }
   .mesa-oval.mesa-amostra { height: 120px; }
 }
+
+/* ===== Botão de pular música (canto superior direito) ===== */
+.pular-musica { position: fixed; top: 10px; right: 10px; z-index: 60; display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; font: 700 .85rem var(--texto); color: var(--tinta); background: var(--creme);
+  border: 3px solid var(--tinta); border-radius: 999px; box-shadow: 0 3px 0 var(--tinta); cursor: pointer; }
+.pular-musica:hover { background: var(--neon); }
+.pular-musica:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tinta); }
+.pular-musica.escondido { display: none; }
+@media (max-width: 600px) { .pular-musica span { display: none; } .pular-musica { padding: 6px 10px; } }
