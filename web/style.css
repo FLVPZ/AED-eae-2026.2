@@ -475,6 +475,8 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .lista-chat { padding-inline-start: 1.4em; }
 .lista-chat li { padding: 6px 0; overflow-wrap: anywhere; }
 .modal-dados { max-width: 760px; }
+.mural-vergonha { margin-top: 18px; border-top: 1px solid #cfc3ac; }
+.mural-vergonha h3 { font-family: var(--titulo); letter-spacing: 1px; }
 .busca-caderneta { display: grid; gap: 6px; margin: 14px 0; font-weight: 700; }
 .busca-caderneta input {
   width: 100%; padding: 10px; border: 2px solid var(--tinta);

@@ -554,6 +554,10 @@
   });
   document.getElementById("var-fechar").addEventListener("click", () => modalVar.classList.add("escondido"));
 
+  function taxaFuga(jogador) {
+    return jogador.recebidos > 0 ? 100 * jogador.corridos / jogador.recebidos : 0;
+  }
+
   function tabelaStats(stats, mostrarVitorias = false) {
     let html = `<div class="rolagem-tabela"><table class="tabela-stats"><thead><tr>
       <th>Jogador</th><th>Partidas</th>${mostrarVitorias ? "<th>Vitórias</th>" : ""}<th>Mãos ganhas</th><th>Pedidos</th><th>Recebidos</th><th>Fugas</th><th>Taxa de fuga</th>
@@ -562,7 +566,7 @@
       html += `<tr><td>${escaparHtml(p.nome)}</td><td>${p.partidas}</td>` +
         (mostrarVitorias ? `<td>${p.vitorias}</td>` : "") + `<td>${p.maos_ganhas}</td>` +
         `<td>${p.pedidos}</td><td>${p.recebidos}</td><td>${p.corridos}</td>` +
-        `<td>${p.recebidos > 0 ? (100 * p.corridos / p.recebidos).toFixed(1) + "%" : "sem pedidos recebidos"}</td></tr>`;
+        `<td>${p.recebidos > 0 ? taxaFuga(p).toFixed(1) + "%" : "sem pedidos recebidos"}</td></tr>`;
     });
     return html + "</tbody></table></div>";
   }
@@ -1087,6 +1091,16 @@
     document.getElementById("ranking-corpo").innerHTML = lista.length
       ? tabelaStats(lista, true)
       : "<p>Ninguém no mural ainda. Jogue uma partida para aparecer aqui.</p>";
+
+    const fugiram = lista.filter(p => p.corridos > 0 && p.recebidos > 0)
+      .sort((a, b) => taxaFuga(b) - taxaFuga(a) || a.nome.localeCompare(b.nome, "pt-BR"));
+    document.getElementById("vergonha-corpo").innerHTML = fugiram.length
+      ? `<div class="rolagem-tabela"><table class="tabela-stats">
+          <thead><tr><th>Jogador</th><th>Fugas</th><th>Pedidos recebidos</th><th>Taxa de fuga</th></tr></thead>
+          <tbody>${fugiram.map(p => `<tr><td>${escaparHtml(p.nome)}</td><td>${p.corridos}</td>
+            <td>${p.recebidos}</td><td>${taxaFuga(p).toFixed(1)}%</td></tr>`).join("")}</tbody>
+        </table></div>`
+      : "<p>Nenhuma fuga registrada.</p>";
   }
 
   function desenharUltima() {

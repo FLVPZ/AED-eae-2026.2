@@ -259,7 +259,18 @@ __CSS__
   <button class="botao-menu" data-abre="modal-ultima">Última partida</button>
   <button class="botao secundario" data-fecha>Voltar ao menu</button>
 </div></div>
-<div class="sobreposicao escondido" id="modal-ranking"><div class="modal-caixa modal-dados"><h2>Mural de ranking</h2><div id="ranking-corpo"></div><button class="botao secundario" id="ranking-limpar" type="button" style="margin-top:10px">Limpar ranking</button><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
+<div class="sobreposicao escondido" id="modal-ranking">
+  <div class="modal-caixa modal-dados">
+    <h2>Mural de ranking</h2>
+    <div id="ranking-corpo"></div>
+    <section class="mural-vergonha" aria-labelledby="vergonha-titulo">
+      <h3 id="vergonha-titulo">MURAL DA VERGONHA</h3>
+      <div id="vergonha-corpo"></div>
+    </section>
+    <button class="botao secundario" id="ranking-limpar" type="button" style="margin-top:10px">Limpar ranking</button>
+    <button class="botao-grande" data-fecha type="button">Fechar</button>
+  </div>
+</div>
 <div class="sobreposicao escondido" id="modal-ultima"><div class="modal-caixa modal-dados"><h2>Última partida</h2><div id="ultima-resumo"></div><div id="ultima-stats"></div><div class="botoes-ultima"><button class="botao secundario" id="ultima-var" type="button">Ver VAR</button><button class="botao secundario" id="ultima-chat" type="button">Ver sinais</button></div><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
 <div class="sobreposicao escondido" id="modal-creditos"><div class="modal-caixa"><h2>Créditos</h2><p><b>Bar do Pato</b></p><p>Regras e lógica do jogo: equipe do projeto, em C (pilha, fila, lista e árvore AVL), compilado para WebAssembly.</p><p>Interface e estilo visual: feitos com IA, sem alterar o código do jogo.</p><p>Trilha sonora de Danganronpa. Efeitos de jogo sintetizados no navegador.</p><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
 <div class="grito escondido" id="grito"><b></b><i></i></div>
