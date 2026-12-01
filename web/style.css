@@ -372,7 +372,12 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .abertura { display: none; }
 .abertura-ativa .tela-cadastro { display: none; }
 .abertura-ativa .abertura { display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 2; margin: 6vh 5vw 24px auto; width: min(340px, 90vw); }
-.abertura .botao-grande { margin: 0; }
+/* Uma ação principal por vez, mantendo a ordem dos botões. */
+.abertura:has(#ab-carregar:disabled) #ab-jogar, .abertura #ab-carregar:enabled {
+  background: var(--neon); border-color: #825d16;
+}
+.abertura #ab-carregar small:not(:empty) { display: block; margin-top: 2px; font-weight: 500; }
+.abertura [data-abre="modal-murais"] { margin-top: 8px; }
 .botao-menu { padding: 12px 14px; border: 3px solid var(--tinta); border-radius: 12px; background: var(--creme); color: var(--tinta); font: 700 1rem var(--texto); text-align: left; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
 .botao-menu:hover { background: #fff; }
 .botao-menu:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.4); }
@@ -478,7 +483,9 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .aviso-carregar { margin: 0; padding: 8px; border-radius: 8px; color: var(--tinta); background: var(--creme); }
 
 .logo-bar { margin: 0; line-height: 1.25; }
-.abertura-ativa .abertura { margin-top: clamp(55px, 14vh, 160px); gap: 12px; }
+@media (min-width: 561px) and (min-height: 560px) {
+  .abertura-ativa .abertura { position: absolute; top: 50vh; right: 5vw; transform: translateY(-50%); margin: 0; }
+}
 .abertura button:disabled { background: #dbd1bb; color: #625644; cursor: default; }
 .modal-caixa h3 { margin: 20px 0 6px; }
 #modal-ajuda p, #modal-ajuda li { line-height: 1.5; }

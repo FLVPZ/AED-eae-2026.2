@@ -1012,7 +1012,8 @@
     const temSave = podeContinuar(ultima);
     botaoCarregar.disabled = !temSave;
     document.getElementById("aviso-nova-partida").classList.toggle("escondido", !temSave);
-    botaoCarregar.title = temSave ? `Mão ${ultima.mao}, rodada ${ultima.rodada}` : "Nenhuma partida salva";
+    document.getElementById("ab-progresso").textContent = temSave ? `Mão ${ultima.mao} · Rodada ${ultima.rodada}` : "";
+    botaoCarregar.title = temSave ? "" : "Nenhuma partida salva";
     avisoCarregar.classList.add("escondido");
   }
 
