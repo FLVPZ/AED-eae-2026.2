@@ -1,94 +1,34 @@
 # Bar do Pato
 
-Projeto de Algoritmos e Estrutura de Dados do SENAI CIMATEC, semestre 2026.2. Jogo de Truco Paulista em C: quatro jogadores, duas duplas e meta de 12 pontos, com baralho de 40 cartas, vira, manilhas e pedidos de truco, seis e doze.
-
-A interface de navegador utiliza o código C compilado para WebAssembly. A versão de terminal continua disponível.
+Jogo de Truco Paulista para quatro jogadores em duas duplas. Vence a primeira dupla a fazer 12 pontos. O projeto foi desenvolvido em C para a disciplina de Algoritmos e Estrutura de Dados do SENAI CIMATEC (2026.2).
 
 ## Como jogar no navegador
 
-1. No [GitHub](https://github.com/FLVPZ/AED-eae-2026.2), selecione **main** e clique em **Code → Download ZIP**.
-2. Extraia o ZIP baixado (**Extrair Tudo**, no Windows).
-3. Na pasta extraída, abra **`web/dist/index.html`** no Chrome ou Edge.
-4. No menu, clique em **Novo jogo**, informe os quatro nomes e escolha **Abrir a mesa**. Toque nas cartas viradas para revelar sua mão e clique na carta ou arraste-a até a mesa.
+1. Na página do repositório, selecione **main** e clique em **Code → Download ZIP**.
+2. Extraia o ZIP inteiro. No Windows, clique com o botão direito no arquivo e escolha **Extrair Tudo**.
+3. Abra `web/dist/index.html` no Chrome ou Edge. O jogo funciona offline, sem instalação.
+4. Clique em **Novo jogo**, informe os quatro nomes e escolha **Abrir a mesa**. As regras ficam em **Como jogar**.
 
-**Não precisa instalar Dev-C++ nem compilar.** Após baixar, o jogo funciona offline. Abra o arquivo extraído no computador; a página do arquivo no GitHub mostra o código.
-
-Jogadores 1 e 3 são parceiros; jogadores 2 e 4 formam a outra dupla. O **Chat de sinais** mostra os sinais enviados na mesa. Quando alguém pede truco, somente a próxima pessoa da mesa pode consultar a própria mão antes de decidir. A mesa fica visível até clicar em **Continuar**.
-
-Mantenha a pasta `audio` ao lado de `index.html` para ouvir as 18 faixas incluídas. A trilha muda entre menu, partida, pedido de truco, mãos de 3, 6 ou 12 pontos e vitória. A música começa no volume alto e tem um controle de volume independente dos efeitos sonoros em **Configurações**. Se o navegador aguardar interação, clique no jogo para liberar o áudio.
-
-## Dados e estatísticas
-
-- **Navegador:** o jogo salva automaticamente após cada ação. No menu, escolha **Continuar jogo** para continuar da mesma rodada e jogada, ou **Novo jogo** para começar outra. Há um único save: abrir uma nova mesa substitui o anterior. Em **Murais**, **Última partida** mostra placar, caderneta, VAR e sinais; o **Mural de ranking** acumula os contadores por jogador. Partidas interrompidas não somam vitórias nem partidas concluídas. O ranking e a última partida ficam no armazenamento local do perfil do navegador. Copiar o ZIP para outro PC não leva esses dados. **Continuar jogo** fica habilitado quando há uma partida em andamento salva.
-- **Terminal:** `caderneta.txt` guarda os contadores por jogador; `historico.txt` registra participantes, negociações, rodadas e resultados. Pedidos e respostas são salvos na hora; resultados, ao fim da mão.
-- **Taxa de fuga:** `corridos / recebidos × 100`. Sem pedidos recebidos, a interface informa essa condição.
-
-No Windows, os arquivos ficam junto do executável; no Linux/macOS, na pasta de execução. Nomes são padronizados antes do cadastro. Arquivos inválidos ou com nomes repetidos após a padronização são preservados para revisão.
+O jogo salva a partida e o ranking no perfil do navegador. Para retomar, abra o mesmo arquivo no mesmo navegador e clique em **Continuar jogo**.
 
 <details>
-<summary>Executar a versão de terminal</summary>
+<summary>Como rodar no terminal (C99)</summary>
 
-Requer GCC com suporte a C99. Abra o terminal na raiz do projeto e compile somente `main.c`, mantendo a pasta `include/`.
+Na raiz do projeto, compile e execute com GCC.
 
-**Linux/macOS:**
-
-```bash
-gcc -std=c99 -Wall -Wextra -pedantic main.c -o truco
-./truco
-```
-
-**Windows — PowerShell:**
+**Windows (PowerShell)**
 
 ```powershell
-gcc -std=c99 -Wall -Wextra -pedantic main.c -o truco.exe
+gcc -std=c99 main.c -o truco.exe
 .\truco.exe
 ```
 
-No CMD, execute `truco.exe`. No Dev-C++, compile `main.c` como C99.
-
-| Comando | Ação |
-| --- | --- |
-| `1`, `2` ou `3` | Jogar uma carta disponível. |
-| `T` | Pedir o próximo aumento permitido. |
-| `A`, `C` ou `T` | Aceitar, correr ou aumentar durante a negociação. |
-| `S` | Escolher um sinal fixo; `0` cancela. |
-| `V` | Consultar o VAR sem passar a vez. |
-| VAR: `1`, `2`, `3` | Voltar ao jogo, próxima rodada ou rodada anterior. |
-
-Pressione Enter nas pausas de leitura. As manilhas aparecem destacadas, e a de Paus recebe a marca ZAP. Combinem o significado dos sinais antes de jogar.
-
-</details>
-
-<details>
-<summary>Estrutura do projeto e recompilação da interface</summary>
-
-| Arquivos | Responsabilidade |
-| --- | --- |
-| `main.c` | Inicialização e integração da versão de terminal. |
-| `STACK.h`, `Embaralhar.h` | Pilha, criação e embaralhamento do baralho. |
-| `fila.h`, `Jogador.h`, `Roda.h` | Cadastro, duplas e ordem dos jogadores. |
-| `Mao.h`, `jogo.h`, `APOSTA.h`, `Partida.h` | Cartas, regras, apostas e condução da partida. |
-| `caderneta.h`, `estatisticas.h`, `mural.h` | AVL, contadores e rankings. |
-| `listade.h`, `var.h` | Histórico em lista duplamente encadeada e consulta ao VAR. |
-| `criativo.h`, `interface.h` | Sinais, destaque das manilhas e apresentação no terminal. |
-| `disco.h` | Leitura e gravação dos arquivos de dados. |
-| `web/motor_web.c` | Adaptador C para WebAssembly. |
-| `web/app.js`, `web/style.css`, `web/index_template.html` | Apresentação e interação no navegador. |
-| `web/dist/` | Versão pronta para jogar. |
-
-Os módulos `.h` ficam em `include/`. A interface web reutiliza as regras e estruturas do projeto.
-
-Para recompilar a página após alterar os fontes, use Python 3 e [WASI SDK](https://github.com/WebAssembly/wasi-sdk/releases) ou [Zig](https://ziglang.org/). Execute na raiz:
+**Linux ou macOS**
 
 ```bash
-WASI_SDK_PATH=/caminho/para/wasi-sdk ./web/build_web.sh
-# ou:
-ZIG=/caminho/para/zig ./web/build_web.sh
+gcc -std=c99 main.c -o truco
+./truco
 ```
-
-O script atualiza `web/dist/motor.wasm` e `web/dist/index.html` juntos. A versão atual foi compilada com Zig 0.17.1.
-
-A caderneta mantém linhas `nome;partidas;maos;pedidos;corridos;recebidos` para recuperar a AVL, além dos comentários descritivos. A escrita usa um arquivo temporário antes de substituir a caderneta. Dados locais são ignorados pelo Git.
 
 </details>
 
