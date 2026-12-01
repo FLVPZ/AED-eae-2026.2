@@ -239,6 +239,14 @@ __CSS__
 
 <div class="sobreposicao escondido" id="modal-perfil"><div class="modal-caixa"><h2 id="perfil-titulo">Personagem</h2><div id="perfil-preview"></div><div id="perfil-opcoes"></div><button class="botao-grande" id="perfil-ok" type="button">Pronto</button></div></div>
 <div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><div class="ajustes-grid"><div><h3>Som</h3>
+    <label class="volume" for="jukebox">Jukebox
+      <select id="jukebox">
+        <option value="original">Trilha do jogo</option>
+        <option value="sertanejo">Sertanejo</option>
+        <option value="samba">Samba e pagode</option>
+        <option value="rock">Rock</option>
+      </select>
+    </label>
     <label for="volume-musica" class="volume">Música <output for="volume-musica"></output><input id="volume-musica" type="range" min="0" max="100"></label>
     <label for="volume-efeitos" class="volume">Efeitos sonoros <output for="volume-efeitos"></output><input id="volume-efeitos" type="range" min="0" max="100"></label>
     <div id="estilo-opcoes"></div></div>

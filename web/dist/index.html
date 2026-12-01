@@ -801,6 +801,14 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 
 <div class="sobreposicao escondido" id="modal-perfil"><div class="modal-caixa"><h2 id="perfil-titulo">Personagem</h2><div id="perfil-preview"></div><div id="perfil-opcoes"></div><button class="botao-grande" id="perfil-ok" type="button">Pronto</button></div></div>
 <div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><div class="ajustes-grid"><div><h3>Som</h3>
+    <label class="volume" for="jukebox">Jukebox
+      <select id="jukebox">
+        <option value="original">Trilha do jogo</option>
+        <option value="sertanejo">Sertanejo</option>
+        <option value="samba">Samba e pagode</option>
+        <option value="rock">Rock</option>
+      </select>
+    </label>
     <label for="volume-musica" class="volume">Música <output for="volume-musica"></output><input id="volume-musica" type="range" min="0" max="100"></label>
     <label for="volume-efeitos" class="volume">Efeitos sonoros <output for="volume-efeitos"></output><input id="volume-efeitos" type="range" min="0" max="100"></label>
     <div id="estilo-opcoes"></div></div>
@@ -2149,6 +2157,21 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   const playlists = new Map();
   const sacolas = new Map();   // faixas ainda não tocadas de cada grupo (ordem aleatória)
   const ultimaFaixa = new Map();
+  const jukebox = document.getElementById("jukebox");
+  const estilosMusicais = {
+    sertanejo: ["evidencias", "sinonimos", "saudade-da-minha-terra"],
+    samba: ["cheia-de-manias", "nao-deixe-o-samba-morrer", "camisa-10"],
+    rock: ["i-was-made-for-lovin-you"],
+  };
+  try {
+    const salvo = localStorage.getItem("barDoPatoJukebox");
+    if (Object.hasOwn(estilosMusicais, salvo)) jukebox.value = salvo;
+  } catch (_) {}
+  jukebox.addEventListener("change", () => {
+    try { localStorage.setItem("barDoPatoJukebox", jukebox.value); } catch (_) {}
+    vitoriaTerminou = false;
+    carregarFaixa();
+  });
   const botaoPular = document.getElementById("pular-musica");
   // "chave" identifica o momento: o grupo, e no truco também o nível (3 ou 6).
   // Enquanto a chave não muda a música continua; mudou, sorteia outra faixa.
@@ -2201,7 +2224,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   }
 
   function carregarFaixa() {
-    const grupo = grupoDaChave(chaveTrilha);
+    const grupo = jukebox.value === "original" ? grupoDaChave(chaveTrilha) : jukebox.value;
     const faixas = playlists.get(grupo) || playlists.get(grupo === "menu" ? "menu" : "partida");
     if (faixas?.length) {
       pararMusica();
@@ -2217,12 +2240,16 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   function mudarTrilha(chave) {
     if (chave === chaveTrilha) return;
     chaveTrilha = chave;
+    if (jukebox.value !== "original") return;
     vitoriaTerminou = false;
     carregarFaixa();
   }
 
   function configurarTrilhas(arquivos) {
     playlists.clear();
+    for (const [estilo, nomes] of Object.entries(estilosMusicais)) {
+      playlists.set(estilo, nomes.map(nome => ({ url: "audio/jukebox/" + nome + ".ogg" })));
+    }
     sacolas.clear();
     ultimaFaixa.clear();
     for (const { nome, url } of arquivos) {
@@ -2242,7 +2269,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   });
 
   playerTrilha.addEventListener("ended", () => {
-    if (grupoDaChave(chaveTrilha) !== "fimdejogo") carregarFaixa();
+    if (jukebox.value !== "original" || grupoDaChave(chaveTrilha) !== "fimdejogo") carregarFaixa();
     else {
       vitoriaTerminou = true;
       playerTrilha.removeAttribute("src");

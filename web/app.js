@@ -1284,6 +1284,21 @@
   const playlists = new Map();
   const sacolas = new Map();   // faixas ainda não tocadas de cada grupo (ordem aleatória)
   const ultimaFaixa = new Map();
+  const jukebox = document.getElementById("jukebox");
+  const estilosMusicais = {
+    sertanejo: ["evidencias", "sinonimos", "saudade-da-minha-terra"],
+    samba: ["cheia-de-manias", "nao-deixe-o-samba-morrer", "camisa-10"],
+    rock: ["i-was-made-for-lovin-you"],
+  };
+  try {
+    const salvo = localStorage.getItem("barDoPatoJukebox");
+    if (Object.hasOwn(estilosMusicais, salvo)) jukebox.value = salvo;
+  } catch (_) {}
+  jukebox.addEventListener("change", () => {
+    try { localStorage.setItem("barDoPatoJukebox", jukebox.value); } catch (_) {}
+    vitoriaTerminou = false;
+    carregarFaixa();
+  });
   const botaoPular = document.getElementById("pular-musica");
   // "chave" identifica o momento: o grupo, e no truco também o nível (3 ou 6).
   // Enquanto a chave não muda a música continua; mudou, sorteia outra faixa.
@@ -1336,7 +1351,7 @@
   }
 
   function carregarFaixa() {
-    const grupo = grupoDaChave(chaveTrilha);
+    const grupo = jukebox.value === "original" ? grupoDaChave(chaveTrilha) : jukebox.value;
     const faixas = playlists.get(grupo) || playlists.get(grupo === "menu" ? "menu" : "partida");
     if (faixas?.length) {
       pararMusica();
@@ -1352,12 +1367,16 @@
   function mudarTrilha(chave) {
     if (chave === chaveTrilha) return;
     chaveTrilha = chave;
+    if (jukebox.value !== "original") return;
     vitoriaTerminou = false;
     carregarFaixa();
   }
 
   function configurarTrilhas(arquivos) {
     playlists.clear();
+    for (const [estilo, nomes] of Object.entries(estilosMusicais)) {
+      playlists.set(estilo, nomes.map(nome => ({ url: "audio/jukebox/" + nome + ".ogg" })));
+    }
     sacolas.clear();
     ultimaFaixa.clear();
     for (const { nome, url } of arquivos) {
@@ -1377,7 +1396,7 @@
   });
 
   playerTrilha.addEventListener("ended", () => {
-    if (grupoDaChave(chaveTrilha) !== "fimdejogo") carregarFaixa();
+    if (jukebox.value !== "original" || grupoDaChave(chaveTrilha) !== "fimdejogo") carregarFaixa();
     else {
       vitoriaTerminou = true;
       playerTrilha.removeAttribute("src");
