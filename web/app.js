@@ -178,6 +178,7 @@
   const varConteudo = document.getElementById("var-conteudo");
   const modalStats = document.getElementById("modal-stats");
   const statsConteudo = document.getElementById("stats-conteudo");
+  const statsBusca = document.getElementById("stats-busca");
   const modalAjuda = document.getElementById("modal-ajuda");
 
   const elTrofeuTexto = document.getElementById("fim-vencedor");
@@ -553,6 +554,10 @@
   });
   document.getElementById("var-fechar").addEventListener("click", () => modalVar.classList.add("escondido"));
 
+  function taxaFuga(jogador) {
+    return jogador.recebidos > 0 ? 100 * jogador.corridos / jogador.recebidos : 0;
+  }
+
   function tabelaStats(stats, mostrarVitorias = false) {
     let html = `<div class="rolagem-tabela"><table class="tabela-stats"><thead><tr>
       <th>Jogador</th><th>Partidas</th>${mostrarVitorias ? "<th>Vitórias</th>" : ""}<th>Mãos ganhas</th><th>Pedidos</th><th>Recebidos</th><th>Fugas</th><th>Taxa de fuga</th>
@@ -561,15 +566,32 @@
       html += `<tr><td>${escaparHtml(p.nome)}</td><td>${p.partidas}</td>` +
         (mostrarVitorias ? `<td>${p.vitorias}</td>` : "") + `<td>${p.maos_ganhas}</td>` +
         `<td>${p.pedidos}</td><td>${p.recebidos}</td><td>${p.corridos}</td>` +
-        `<td>${p.recebidos > 0 ? (100 * p.corridos / p.recebidos).toFixed(1) + "%" : "sem pedidos recebidos"}</td></tr>`;
+        `<td>${p.recebidos > 0 ? taxaFuga(p).toFixed(1) + "%" : "sem pedidos recebidos"}</td></tr>`;
     });
     return html + "</tbody></table></div>";
   }
-  botaoStats.addEventListener("click", () => {
-    statsConteudo.innerHTML = tabelaStats(obterStats());
+  function textoParaBusca(nome) {
+    return nome.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/\p{M}/gu, "");
+  }
+
+  function desenharCaderneta() {
+    const busca = textoParaBusca(statsBusca.value);
+    const lista = rankingComUltima().filter(p => textoParaBusca(p.nome).includes(busca))
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    statsConteudo.innerHTML = lista.length ? tabelaStats(lista, true) : busca
+      ? '<p role="status">Nenhum jogador encontrado.</p>'
+      : '<p role="status">A caderneta ainda está vazia. Abra uma mesa para cadastrar os jogadores.</p>';
+  }
+
+  function abrirCaderneta() {
+    statsBusca.value = "";
+    desenharCaderneta();
     modalStats.classList.remove("escondido");
-  });
-  document.getElementById("stats-fechar").addEventListener("click", () => modalStats.classList.add("escondido"));
+    statsBusca.focus();
+  }
+
+  botaoStats.addEventListener("click", abrirCaderneta);
+  statsBusca.addEventListener("input", desenharCaderneta);
 
   function escolherGuia(id) {
     for (const botao of modalAjuda.querySelectorAll("[data-guia]")) {
@@ -1069,6 +1091,16 @@
     document.getElementById("ranking-corpo").innerHTML = lista.length
       ? tabelaStats(lista, true)
       : "<p>Ninguém no mural ainda. Jogue uma partida para aparecer aqui.</p>";
+
+    const fugiram = lista.filter(p => p.corridos > 0 && p.recebidos > 0)
+      .sort((a, b) => taxaFuga(b) - taxaFuga(a) || a.nome.localeCompare(b.nome, "pt-BR"));
+    document.getElementById("vergonha-corpo").innerHTML = fugiram.length
+      ? `<div class="rolagem-tabela"><table class="tabela-stats">
+          <thead><tr><th>Jogador</th><th>Fugas</th><th>Pedidos recebidos</th><th>Taxa de fuga</th></tr></thead>
+          <tbody>${fugiram.map(p => `<tr><td>${escaparHtml(p.nome)}</td><td>${p.corridos}</td>
+            <td>${p.recebidos}</td><td>${taxaFuga(p).toFixed(1)}%</td></tr>`).join("")}</tbody>
+        </table></div>`
+      : "<p>Nenhuma fuga registrada.</p>";
   }
 
   function desenharUltima() {
@@ -1111,6 +1143,10 @@
         desenharForca();
       }
       if (a.dataset.abre === "modal-estilo") desenharEstilo();
+      if (a.dataset.abre === "modal-stats") {
+        abrirCaderneta();
+        return;
+      }
       if (a.dataset.abre === "modal-ranking") desenharRanking();
       if (a.dataset.abre === "modal-ultima") desenharUltima();
       document.getElementById(a.dataset.abre).classList.remove("escondido");
@@ -1119,7 +1155,7 @@
     if (f) f.closest(".sobreposicao").classList.add("escondido");
   });
   document.getElementById("ranking-limpar").addEventListener("click", () => {
-    if (!confirm("Limpar os dados acumulados do mural? O registro da última partida será mantido.")) return;
+    if (!confirm("Limpar os dados acumulados do mural e da caderneta? O registro da última partida será mantido.")) return;
     dadosBar.ranking = [];
     if (dadosBar.ultima) dadosBar.ultima.foraDoRanking = true;
     gravarDados();
@@ -1248,6 +1284,21 @@
   const playlists = new Map();
   const sacolas = new Map();   // faixas ainda não tocadas de cada grupo (ordem aleatória)
   const ultimaFaixa = new Map();
+  const jukebox = document.getElementById("jukebox");
+  const estilosMusicais = {
+    sertanejo: ["evidencias", "sinonimos", "saudade-da-minha-terra"],
+    samba: ["cheia-de-manias", "nao-deixe-o-samba-morrer", "camisa-10"],
+    rock: ["i-was-made-for-lovin-you"],
+  };
+  try {
+    const salvo = localStorage.getItem("barDoPatoJukebox");
+    if (salvo === "original" || Object.hasOwn(estilosMusicais, salvo)) jukebox.value = salvo;
+  } catch (_) {}
+  jukebox.addEventListener("change", () => {
+    try { localStorage.setItem("barDoPatoJukebox", jukebox.value); } catch (_) {}
+    vitoriaTerminou = false;
+    carregarFaixa();
+  });
   const botaoPular = document.getElementById("pular-musica");
   // "chave" identifica o momento: o grupo, e no truco também o nível (3 ou 6).
   // Enquanto a chave não muda a música continua; mudou, sorteia outra faixa.
@@ -1300,7 +1351,7 @@
   }
 
   function carregarFaixa() {
-    const grupo = grupoDaChave(chaveTrilha);
+    const grupo = jukebox.value === "original" ? grupoDaChave(chaveTrilha) : jukebox.value;
     const faixas = playlists.get(grupo) || playlists.get(grupo === "menu" ? "menu" : "partida");
     if (faixas?.length) {
       pararMusica();
@@ -1316,12 +1367,16 @@
   function mudarTrilha(chave) {
     if (chave === chaveTrilha) return;
     chaveTrilha = chave;
+    if (jukebox.value !== "original") return;
     vitoriaTerminou = false;
     carregarFaixa();
   }
 
   function configurarTrilhas(arquivos) {
     playlists.clear();
+    for (const [estilo, nomes] of Object.entries(estilosMusicais)) {
+      playlists.set(estilo, nomes.map(nome => ({ url: "audio/jukebox/" + nome + ".ogg" })));
+    }
     sacolas.clear();
     ultimaFaixa.clear();
     for (const { nome, url } of arquivos) {
@@ -1341,7 +1396,7 @@
   });
 
   playerTrilha.addEventListener("ended", () => {
-    if (grupoDaChave(chaveTrilha) !== "fimdejogo") carregarFaixa();
+    if (jukebox.value !== "original" || grupoDaChave(chaveTrilha) !== "fimdejogo") carregarFaixa();
     else {
       vitoriaTerminou = true;
       playerTrilha.removeAttribute("src");

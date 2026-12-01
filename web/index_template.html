@@ -55,7 +55,7 @@ __CSS__
 <!-- ======================= TELA DE CADASTRO ======================= -->
 <div id="tela-cadastro" class="tela-cadastro escondido">
   <h2>Quem senta na mesa?</h2>
-  <p id="aviso-nova-partida" class="aviso-carregar escondido">Ao abrir uma nova mesa, ela substitui a partida salva para carregar. As estatísticas anteriores continuam no mural.</p>
+  <p id="aviso-nova-partida" class="aviso-carregar escondido">Ao abrir uma nova mesa, ela substitui a partida salva para carregar. As estatísticas anteriores ficam na caderneta.</p>
   <form id="form-cadastro">
     <div class="campo-dupla">
       <span class="rotulo-dupla d1">Dupla 1</span>
@@ -198,10 +198,13 @@ __CSS__
 
 <!-- ======================= MODAL: ESTATISTICAS / CADERNETA ======================= -->
 <div class="sobreposicao escondido" id="modal-stats">
-  <div class="modal-caixa">
-    <div class="modal-fechar-linha"><button class="botao secundario" id="stats-fechar">Fechar ✕</button></div>
+  <div class="modal-caixa modal-dados">
     <h2>Caderneta do Bar</h2>
+    <label class="busca-caderneta">Buscar jogador pelo nome
+      <input id="stats-busca" type="search" placeholder="Digite um nome" autocomplete="off">
+    </label>
     <div id="stats-conteudo"></div>
+    <button class="botao-grande" data-fecha type="button">Fechar</button>
   </div>
 </div>
 
@@ -236,6 +239,14 @@ __CSS__
 
 <div class="sobreposicao escondido" id="modal-perfil"><div class="modal-caixa"><h2 id="perfil-titulo">Personagem</h2><div id="perfil-preview"></div><div id="perfil-opcoes"></div><button class="botao-grande" id="perfil-ok" type="button">Pronto</button></div></div>
 <div class="sobreposicao escondido" id="modal-estilo"><div class="modal-caixa"><h2>Configurações</h2><div class="ajustes-grid"><div><h3>Som</h3>
+    <label class="volume" for="jukebox">Jukebox
+      <select id="jukebox">
+        <option value="original">Game</option>
+        <option value="sertanejo" selected>Sertanejo</option>
+        <option value="samba">Samba e pagode</option>
+        <option value="rock">Rock</option>
+      </select>
+    </label>
     <label for="volume-musica" class="volume">Música <output for="volume-musica"></output><input id="volume-musica" type="range" min="0" max="100"></label>
     <label for="volume-efeitos" class="volume">Efeitos sonoros <output for="volume-efeitos"></output><input id="volume-efeitos" type="range" min="0" max="100"></label>
     <div id="estilo-opcoes"></div></div>
@@ -243,6 +254,7 @@ __CSS__
 <nav class="abertura" id="abertura" aria-label="Menu inicial">
   <button class="botao-menu" id="ab-jogar">Novo jogo</button>
   <button class="botao-menu" id="ab-carregar" disabled>Continuar jogo<small id="ab-progresso"></small></button>
+  <button class="botao-menu" data-abre="modal-stats">Caderneta</button>
   <button class="botao-menu" data-abre="modal-murais">Murais</button>
   <button class="botao-menu" data-abre="modal-ajuda">Como jogar</button>
   <button class="botao-menu" data-abre="modal-estilo">Configurações</button>
@@ -255,7 +267,18 @@ __CSS__
   <button class="botao-menu" data-abre="modal-ultima">Última partida</button>
   <button class="botao secundario" data-fecha>Voltar ao menu</button>
 </div></div>
-<div class="sobreposicao escondido" id="modal-ranking"><div class="modal-caixa modal-dados"><h2>Mural de ranking</h2><div id="ranking-corpo"></div><button class="botao secundario" id="ranking-limpar" type="button" style="margin-top:10px">Limpar ranking</button><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
+<div class="sobreposicao escondido" id="modal-ranking">
+  <div class="modal-caixa modal-dados">
+    <h2>Mural de ranking</h2>
+    <div id="ranking-corpo"></div>
+    <section class="mural-vergonha" aria-labelledby="vergonha-titulo">
+      <h3 id="vergonha-titulo">MURAL DA VERGONHA</h3>
+      <div id="vergonha-corpo"></div>
+    </section>
+    <button class="botao secundario" id="ranking-limpar" type="button" style="margin-top:10px">Limpar ranking</button>
+    <button class="botao-grande" data-fecha type="button">Fechar</button>
+  </div>
+</div>
 <div class="sobreposicao escondido" id="modal-ultima"><div class="modal-caixa modal-dados"><h2>Última partida</h2><div id="ultima-resumo"></div><div id="ultima-stats"></div><div class="botoes-ultima"><button class="botao secundario" id="ultima-var" type="button">Ver VAR</button><button class="botao secundario" id="ultima-chat" type="button">Ver sinais</button></div><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
 <div class="sobreposicao escondido" id="modal-creditos"><div class="modal-caixa"><h2>Créditos</h2><p><b>Bar do Pato</b></p><p>Regras e lógica do jogo: equipe do projeto, em C (pilha, fila, lista e árvore AVL), compilado para WebAssembly.</p><p>Interface e estilo visual: feitos com IA, sem alterar o código do jogo.</p><p>Trilha sonora de Danganronpa. Efeitos de jogo sintetizados no navegador.</p><button class="botao-grande" data-fecha type="button">Fechar</button></div></div>
 <div class="grito escondido" id="grito"><b></b><i></i></div>
