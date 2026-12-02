@@ -1326,7 +1326,7 @@
   const ultimaFaixa = new Map();
   const jukebox = document.getElementById("jukebox");
   const estilosMusicais = {
-    sertanejo: ["evidencias", "sinonimos", "saudade-da-minha-terra", "luar", "cabocla", "tropeiro"],
+    sertanejo: ["evidencias", "sinonimos", "saudade-da-minha-terra", "luar", "cabocla", "tropeiro", "peao-todo-tatuado"],
     samba: ["cheia-de-manias", "nao-deixe-o-samba-morrer", "camisa-10", "fala-meu-louro"],
     roda: [
       "pe-de-anjo", "abre-alas", "brejeiro", "dengoso",
@@ -1335,6 +1335,7 @@
       "te-amo", "sultana", "mariana-em-sarrilho", "cigana-de-catumbi",
     ],
     rock: ["i-was-made-for-lovin-you"],
+    bossa: ["chega-de-saudade", "folhetim"],
     evidencias: ["evidencias"],
   };
   try {
