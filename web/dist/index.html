@@ -597,10 +597,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .mural-vergonha h3 { margin: 3px 0 9px; }
 .mural-vergonha table, .mural-vergonha td, .mural-vergonha th { color: inherit; background: transparent; }
 /* Informação da mão junto ao placar e às cartas. */
-#historico-mao { display: flex; gap: 4px; align-items: center; justify-content: center; }
-#historico-mao span { font: bold .77rem var(--texto); color: #30271e; background: #eee3cd; border-radius: 4px; padding: 3px 6px; white-space: nowrap; }
-#historico-mao .marca-d1 { background: var(--d1); }
-#historico-mao .marca-d2 { background: var(--d2); }
 .carta.carta-decisiva { outline: 4px solid #006c47; outline-offset: 2px; }
 #resultado-texto:empty, #overlay-pronto-nome:empty { display: none; }
 .painel-resultado { display: flex; align-items: center; justify-content: space-around; gap: 8px; }
@@ -618,7 +614,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .abertura-ativa .jukebox-parede { position: absolute; z-index: 2; left: 60%; top: 25vh; width: 78px; height: 100px; display: grid; align-items: end; padding: 0 4px 10px; cursor: pointer; border: 4px solid #512e21; border-radius: 48px 48px 9px 9px; background: radial-gradient(circle at 50% 35%, #ffd568 0 8%, #5b2826 9% 19%, #f5a546 20% 25%, transparent 26%), repeating-linear-gradient(0deg,#7a3024 0 5px,#ac4830 5px 8px); box-shadow: inset 0 0 0 3px #e7b967, 2px 4px 0 #593a28; }
 .jukebox-parede span { background: #ffdf87; color: #46291b; border-radius: 3px; font: 1rem var(--titulo); }
 @media(max-width: 900px) { .abertura-ativa .jukebox-parede { left: 12px; top: 22vh; width: 66px; height: 82px; } }
-.pular-musica:is(:hover,:focus-visible)::after { content: attr(data-faixa); position: absolute; right: 0; top: calc(100% + 6px); width: max-content; max-width: 70vw; padding: 4px 8px; border-radius: 4px; background: var(--tinta); color: var(--creme); }
 .tela-fim { border-radius: 2px; background: repeating-linear-gradient(0deg, transparent 0 26px,#e4dbc5 27px,transparent 28px),#fff9e8; border: 1px solid #ab9676; border-top: 6px double #806951; box-shadow: 0 6px 20px #34261c55; }
 .tela-fim h2 { font: 1.65rem var(--titulo); margin: 0; }
 #fim-placar { border-block: 1px dashed #9c8366; padding: 10px 0; font-weight: bold; }
@@ -705,7 +700,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   <div class="vencedor" id="fim-vencedor"></div>
   <p id="fim-placar"></p>
   <button class="botao secundario" data-abre="modal-ranking" type="button">Ver ranking</button>
-  <p id="fim-mao-cara"></p><p id="fim-pedidos"></p>
+  <p id="fim-mao-cara"></p>
   <button class="botao-grande" id="botao-jogar-novamente">Jogar novamente</button>
   <button class="botao secundario" id="fim-voltar-menu">Voltar ao menu</button>
 </div>
@@ -716,7 +711,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     <div class="dupla-placar d1"><div class="nomes" id="nomes-d1"></div><div class="num" id="placar-d1">0</div><div class="pips" id="pips-d1"></div></div>
     <div class="centro-placar">
       <div class="chip-info" id="info-mao-rodada">Mão 1, rodada 1 de 3</div>
-      <div id="historico-mao" aria-label="Rodadas da mão"></div>
       <div class="chip-valor-mao" id="info-valor-mao">VALE 1 PONTO</div>
     </div>
     <div class="dupla-placar d2"><div class="nomes" id="nomes-d2"></div><div class="num" id="placar-d2">0</div><div class="pips" id="pips-d2"></div></div>
@@ -1136,14 +1130,10 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   const naipesManilha = ["ouros", "espadas", "copas", "paus"];
 
   function mostrarRodadas(estado, registros) {
-    const rodadas = registros.filter(r => r.mao === estado.mao && !r.em_andamento && !r.encerrada_por_fuga);
-    document.getElementById("historico-mao").innerHTML = [1, 2, 3].map(i => {
-      const r = rodadas.find(r => r.rodada === i);
-      const texto = r ? (r.dupla_vencedora ? "D" + r.dupla_vencedora : "Empate") : "–";
-      return `<span class="marca-d${r?.dupla_vencedora || 0}" aria-label="Rodada ${i}: ${texto}">${i} · ${texto}</span>`;
-    }).join("");
-    const rodada = rodadas.find(r => r.rodada === estado.rodada);
-    if (!rodada || estado.mesa.length !== 4) return;
+    if (estado.mesa.length !== 4) return;
+    const rodada = registros.find(r => r.mao === estado.mao && r.rodada === estado.rodada &&
+      !r.em_andamento && !r.encerrada_por_fuga);
+    if (!rodada) return;
     const peso = c => c.manilha ? 10 + naipesManilha.indexOf(c.naipe) : valoresCartas.indexOf(c.rotulo);
     const maior = Math.max(...estado.mesa.map(e => peso(e.carta)));
     const fortes = estado.mesa.filter(e => peso(e.carta) === maior);
@@ -1296,11 +1286,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
       const vencedora = estado.fim.dupla_vencedora;
       elTrofeuTexto.textContent = `Dupla ${vencedora} venceu`;
       elFimPlacar.textContent = `${nomeDaDupla(estado, 1)}   ${estado.fim.placar1_final} × ${estado.fim.placar2_final}   ${nomeDaDupla(estado, 2)}`;
-      const fichas = obterStats();
-      const maximo = Math.max(...fichas.map(p => p.pedidos));
-      document.getElementById("fim-pedidos").textContent = maximo > 0
-        ? "Mais pedidos: " + fichas.filter(p => p.pedidos === maximo).map(p => p.nome).join(", ") + " (" + maximo + ")"
-        : "Nenhum pedido de truco";
       elFimMaoCara.textContent =
         estado.fim.maior_mao > 0
           ? `Mão mais cara: nº ${estado.fim.numero_maior_mao} · ${estado.fim.maior_mao} pts`
@@ -2336,11 +2321,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     const faixas = playlists.get(grupo) || playlists.get(grupo === "menu" ? "menu" : "partida");
     if (faixas?.length) {
       pararMusica();
-      const faixa = sortearFaixa(grupo, faixas);
-      playerTrilha.src = faixa.url;
-      const titulo = decodeURIComponent(faixa.url.split("/").pop()).replace(/\.[^.]+$/, "").replace(/[-_]/g, " ");
-      botaoPular.dataset.faixa = titulo;
-      botaoPular.title = "Pular música · " + titulo;
+      playerTrilha.src = sortearFaixa(grupo, faixas).url;
     } else {
       playerTrilha.removeAttribute("src");
       playerTrilha.load();

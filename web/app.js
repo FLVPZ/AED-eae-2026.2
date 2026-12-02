@@ -204,14 +204,10 @@
   const naipesManilha = ["ouros", "espadas", "copas", "paus"];
 
   function mostrarRodadas(estado, registros) {
-    const rodadas = registros.filter(r => r.mao === estado.mao && !r.em_andamento && !r.encerrada_por_fuga);
-    document.getElementById("historico-mao").innerHTML = [1, 2, 3].map(i => {
-      const r = rodadas.find(r => r.rodada === i);
-      const texto = r ? (r.dupla_vencedora ? "D" + r.dupla_vencedora : "Empate") : "–";
-      return `<span class="marca-d${r?.dupla_vencedora || 0}" aria-label="Rodada ${i}: ${texto}">${i} · ${texto}</span>`;
-    }).join("");
-    const rodada = rodadas.find(r => r.rodada === estado.rodada);
-    if (!rodada || estado.mesa.length !== 4) return;
+    if (estado.mesa.length !== 4) return;
+    const rodada = registros.find(r => r.mao === estado.mao && r.rodada === estado.rodada &&
+      !r.em_andamento && !r.encerrada_por_fuga);
+    if (!rodada) return;
     const peso = c => c.manilha ? 10 + naipesManilha.indexOf(c.naipe) : valoresCartas.indexOf(c.rotulo);
     const maior = Math.max(...estado.mesa.map(e => peso(e.carta)));
     const fortes = estado.mesa.filter(e => peso(e.carta) === maior);
@@ -364,11 +360,6 @@
       const vencedora = estado.fim.dupla_vencedora;
       elTrofeuTexto.textContent = `Dupla ${vencedora} venceu`;
       elFimPlacar.textContent = `${nomeDaDupla(estado, 1)}   ${estado.fim.placar1_final} × ${estado.fim.placar2_final}   ${nomeDaDupla(estado, 2)}`;
-      const fichas = obterStats();
-      const maximo = Math.max(...fichas.map(p => p.pedidos));
-      document.getElementById("fim-pedidos").textContent = maximo > 0
-        ? "Mais pedidos: " + fichas.filter(p => p.pedidos === maximo).map(p => p.nome).join(", ") + " (" + maximo + ")"
-        : "Nenhum pedido de truco";
       elFimMaoCara.textContent =
         estado.fim.maior_mao > 0
           ? `Mão mais cara: nº ${estado.fim.numero_maior_mao} · ${estado.fim.maior_mao} pts`
@@ -1404,11 +1395,7 @@
     const faixas = playlists.get(grupo) || playlists.get(grupo === "menu" ? "menu" : "partida");
     if (faixas?.length) {
       pararMusica();
-      const faixa = sortearFaixa(grupo, faixas);
-      playerTrilha.src = faixa.url;
-      const titulo = decodeURIComponent(faixa.url.split("/").pop()).replace(/\.[^.]+$/, "").replace(/[-_]/g, " ");
-      botaoPular.dataset.faixa = titulo;
-      botaoPular.title = "Pular música · " + titulo;
+      playerTrilha.src = sortearFaixa(grupo, faixas).url;
     } else {
       playerTrilha.removeAttribute("src");
       playerTrilha.load();

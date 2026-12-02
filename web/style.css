@@ -590,10 +590,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .mural-vergonha h3 { margin: 3px 0 9px; }
 .mural-vergonha table, .mural-vergonha td, .mural-vergonha th { color: inherit; background: transparent; }
 /* Informação da mão junto ao placar e às cartas. */
-#historico-mao { display: flex; gap: 4px; align-items: center; justify-content: center; }
-#historico-mao span { font: bold .77rem var(--texto); color: #30271e; background: #eee3cd; border-radius: 4px; padding: 3px 6px; white-space: nowrap; }
-#historico-mao .marca-d1 { background: var(--d1); }
-#historico-mao .marca-d2 { background: var(--d2); }
 .carta.carta-decisiva { outline: 4px solid #006c47; outline-offset: 2px; }
 #resultado-texto:empty, #overlay-pronto-nome:empty { display: none; }
 .painel-resultado { display: flex; align-items: center; justify-content: space-around; gap: 8px; }
@@ -611,7 +607,6 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .abertura-ativa .jukebox-parede { position: absolute; z-index: 2; left: 60%; top: 25vh; width: 78px; height: 100px; display: grid; align-items: end; padding: 0 4px 10px; cursor: pointer; border: 4px solid #512e21; border-radius: 48px 48px 9px 9px; background: radial-gradient(circle at 50% 35%, #ffd568 0 8%, #5b2826 9% 19%, #f5a546 20% 25%, transparent 26%), repeating-linear-gradient(0deg,#7a3024 0 5px,#ac4830 5px 8px); box-shadow: inset 0 0 0 3px #e7b967, 2px 4px 0 #593a28; }
 .jukebox-parede span { background: #ffdf87; color: #46291b; border-radius: 3px; font: 1rem var(--titulo); }
 @media(max-width: 900px) { .abertura-ativa .jukebox-parede { left: 12px; top: 22vh; width: 66px; height: 82px; } }
-.pular-musica:is(:hover,:focus-visible)::after { content: attr(data-faixa); position: absolute; right: 0; top: calc(100% + 6px); width: max-content; max-width: 70vw; padding: 4px 8px; border-radius: 4px; background: var(--tinta); color: var(--creme); }
 .tela-fim { border-radius: 2px; background: repeating-linear-gradient(0deg, transparent 0 26px,#e4dbc5 27px,transparent 28px),#fff9e8; border: 1px solid #ab9676; border-top: 6px double #806951; box-shadow: 0 6px 20px #34261c55; }
 .tela-fim h2 { font: 1.65rem var(--titulo); margin: 0; }
 #fim-placar { border-block: 1px dashed #9c8366; padding: 10px 0; font-weight: bold; }
