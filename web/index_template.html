@@ -44,6 +44,7 @@ __CSS__
 </svg>
 </div>
 
+<button type="button" class="jukebox-parede" data-abre="modal-estilo" aria-label="Escolher música na jukebox"><span>Jukebox</span></button>
 <button type="button" id="pular-musica" class="pular-musica escondido" title="Pular música" aria-label="Pular música">⏭ <span>Pular música</span></button>
 <div class="topo-bar">
   <h1 class="logo-bar">Bar do Pato 🦆</h1>
@@ -57,6 +58,7 @@ __CSS__
   <h2>Quem senta na mesa?</h2>
   <p id="aviso-nova-partida" class="aviso-carregar escondido">Ao abrir uma nova mesa, ela substitui a partida salva para carregar. As estatísticas anteriores ficam na caderneta.</p>
   <form id="form-cadastro">
+    <div class="mapa-assentos">
     <div class="campo-dupla">
       <span class="rotulo-dupla d1">Dupla 1</span>
       <button type="button" class="botao-perfil" data-i="0" title="Montar personagem"></button><input id="nome-jogador-0" maxlength="29" placeholder="Jogador 1" required autocomplete="off">
@@ -73,6 +75,7 @@ __CSS__
       <span class="rotulo-dupla d2">Dupla 2</span>
       <button type="button" class="botao-perfil" data-i="3" title="Montar personagem"></button><input id="nome-jogador-3" maxlength="29" placeholder="Jogador 4" required autocomplete="off">
     </div>
+    </div>
     <div class="erro-cadastro" id="erro-cadastro"></div>
     <button class="botao-grande" type="submit">Abrir a mesa</button>
   </form>
@@ -81,11 +84,11 @@ __CSS__
 
 <!-- ======================= TELA DE FIM DE PARTIDA ======================= -->
 <div id="tela-fim" class="tela-fim escondido">
-  <div class="trofeu">🏆</div><div class="podio" id="fim-podio"></div>
+  <h2>Comanda da mesa</h2><div class="podio" id="fim-podio"></div>
   <div class="vencedor" id="fim-vencedor"></div>
   <p id="fim-placar"></p>
   <button class="botao secundario" data-abre="modal-ranking" type="button">Ver ranking</button>
-  <p id="fim-mao-cara"></p>
+  <p id="fim-mao-cara"></p><p id="fim-pedidos"></p>
   <button class="botao-grande" id="botao-jogar-novamente">Jogar novamente</button>
   <button class="botao secundario" id="fim-voltar-menu">Voltar ao menu</button>
 </div>
@@ -96,6 +99,7 @@ __CSS__
     <div class="dupla-placar d1"><div class="nomes" id="nomes-d1"></div><div class="num" id="placar-d1">0</div><div class="pips" id="pips-d1"></div></div>
     <div class="centro-placar">
       <div class="chip-info" id="info-mao-rodada">Mão 1, rodada 1 de 3</div>
+      <div id="historico-mao" aria-label="Rodadas da mão"></div>
       <div class="chip-valor-mao" id="info-valor-mao">VALE 1 PONTO</div>
     </div>
     <div class="dupla-placar d2"><div class="nomes" id="nomes-d2"></div><div class="num" id="placar-d2">0</div><div class="pips" id="pips-d2"></div></div>
@@ -135,7 +139,7 @@ __CSS__
     <div class="quem" id="overlay-pronto-nome"></div>
     <button type="button" class="revelar-mao" id="botao-confirmar-pronto">
       <span class="dorsos-privados" aria-hidden="true"></span>
-      <span>Revelar minha mão</span>
+      <span id="convite-revelar">Revelar mão</span>
     </button>
   </div>
 <div class="painel-vez escondido" id="overlay-negociacao">
@@ -229,8 +233,8 @@ __CSS__
     </section>
     <section id="guia-forca" hidden>
       <h3>Da mais fraca à mais forte</h3><div class="forca-linha" id="forca-cartas"></div>
-      <div class="guia-pagina"><div><h3>Cartas comuns</h3><p>Só o valor decide. Cartas de mesmo valor empatam, mesmo com naipes diferentes.</p></div>
-      <div><h3>Vira e manilha</h3><p>O valor seguinte à vira vence qualquer carta comum. Se virar 7, as damas são manilhas. Depois do 3, volta ao 4.</p></div>
+      <div class="simulador"><label>Vira <select id="guia-vira"></select></label><span>Manilhas</span><span id="guia-manilhas"></span></div><div class="guia-pagina"><div><h3>Cartas comuns</h3><p>Só o valor decide. Cartas de mesmo valor empatam, mesmo com naipes diferentes.</p></div>
+      <div><h3>Vira e manilha</h3><p>O valor seguinte à vira vence qualquer carta comum. Depois do 3, volta ao 4.</p></div>
       <div><h3>Entre manilhas</h3><p>Da mais fraca à mais forte: ♦ ouros, ♠ espadas, ♥ copas e ♣ paus. A de paus é o Zap.</p></div></div>
     </section>
     <button class="botao-grande" id="ajuda-fechar">Voltar ao menu</button>
@@ -249,7 +253,7 @@ __CSS__
     </label>
     <label for="volume-musica" class="volume">Música <output for="volume-musica"></output><input id="volume-musica" type="range" min="0" max="100"></label>
     <label for="volume-efeitos" class="volume">Efeitos sonoros <output for="volume-efeitos"></output><input id="volume-efeitos" type="range" min="0" max="100"></label>
-    <div id="estilo-opcoes"></div></div>
+    <label class="modo-projetor"><input type="checkbox" id="modo-projetor"> Modo apresentação</label><div id="estilo-opcoes"></div></div>
     <div class="amostra"><h3>Prévia da mesa</h3><div class="mesa-oval mesa-amostra" id="amostra-cartas"></div></div></div><button class="botao-grande" id="estilo-ok">Pronto</button><button class="botao-menu creditos-menu" data-abre="modal-creditos">Créditos 🦆</button></div></div>
 <nav class="abertura" id="abertura" aria-label="Menu inicial">
   <button class="botao-menu" id="ab-jogar">Novo jogo</button>

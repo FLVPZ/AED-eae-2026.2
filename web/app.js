@@ -200,6 +200,28 @@
   // ---------------------------------------------------------------------
   // Renderizacao principal: le o estado do motor e desenha tudo.
   // ---------------------------------------------------------------------
+  const valoresCartas = ["4", "5", "6", "7", "Q", "J", "K", "A", "2", "3"];
+  const naipesManilha = ["ouros", "espadas", "copas", "paus"];
+
+  function mostrarRodadas(estado, registros) {
+    const rodadas = registros.filter(r => r.mao === estado.mao && !r.em_andamento && !r.encerrada_por_fuga);
+    document.getElementById("historico-mao").innerHTML = [1, 2, 3].map(i => {
+      const r = rodadas.find(r => r.rodada === i);
+      const texto = r ? (r.dupla_vencedora ? "D" + r.dupla_vencedora : "Empate") : "–";
+      return `<span class="marca-d${r?.dupla_vencedora || 0}" aria-label="Rodada ${i}: ${texto}">${i} · ${texto}</span>`;
+    }).join("");
+    const rodada = rodadas.find(r => r.rodada === estado.rodada);
+    if (!rodada || estado.mesa.length !== 4) return;
+    const peso = c => c.manilha ? 10 + naipesManilha.indexOf(c.naipe) : valoresCartas.indexOf(c.rotulo);
+    const maior = Math.max(...estado.mesa.map(e => peso(e.carta)));
+    const fortes = estado.mesa.filter(e => peso(e.carta) === maior);
+    fortes.forEach(e => elCartasMesa.querySelector(`[data-pos="${e.assento}"] .carta`)?.classList.add("carta-decisiva"));
+    if (!rodada.dupla_vencedora) return "Rodada empatada";
+    const e = fortes[0];
+    const dono = fortes.length === 1 ? estado.jogadores[e.assento].nome : "Dupla " + rodada.dupla_vencedora;
+    return `${dono} levou com ${e.carta.rotulo}${SIMBOLO_NAIPE[e.carta.naipe]}`;
+  }
+
   function renderizar() {
     const estado = obterEstado();
 
@@ -245,6 +267,8 @@
         voar(cEl, assentosEl[entrada.assento], entrada.carta);
       }
     });
+    const registros = obterVar();
+    const resumoRodada = mostrarRodadas(estado, registros);
     ultimaQtdMesa = estado.mesa.length;
     ultimaMao = estado.mao;
 
@@ -252,7 +276,7 @@
     const jogadorVez = estado.jogadores.find((j) => j.vez);
     if (estado.fase === "jogando" && estado.visivel && jogadorVez && jogadorVez.mao) {
       elPainelVez.classList.remove("escondido");
-      elQuemJoga.textContent = `Sua vez, ${jogadorVez.nome} (Dupla ${jogadorVez.dupla})`;
+      elQuemJoga.textContent = estado.mao === 1 && estado.rodada === 1 && !estado.mesa.length ? "Clique ou arraste uma carta" : "Escolha uma carta";
       elLequeMao.innerHTML = "";
       jogadorVez.mao.forEach((carta, idx) => {
         const el = elementoCarta(carta);
@@ -286,9 +310,8 @@
         estado.fase === "negociacao"
           ? estado.negociacao.respondente
           : (jogadorVez ? jogadorVez.nome : "");
-      overlayProntoNome.textContent = estado.negociacao
-        ? `${alvo}, responda ao pedido de ${estado.negociacao.nome_pedido}`
-        : `Sua vez, ${alvo}`;
+      overlayProntoNome.textContent = estado.negociacao ? "Responder ao pedido" : "";
+      document.getElementById("convite-revelar").textContent = alvo + ", toque para revelar";
       const jogador = estado.jogadores.find((j) => j.nome === alvo);
       botaoConfirmarPronto.querySelector(".dorsos-privados").innerHTML =
         '<i class="padrao-dorso-grande"></i>'.repeat(jogador.cartas_na_mao);
@@ -302,11 +325,11 @@
     negociacaoMaos.replaceChildren();
     if (estado.fase === "negociacao" && estado.visivel) {
       const neg = estado.negociacao;
-      negociacaoTexto.innerHTML =
-        `<b>${escaparHtml(neg.pediu)}</b> (Dupla ${neg.dupla_pediu}) pediu <b>${neg.nome_pedido}</b>.<br>` +
-        `${escaparHtml(neg.respondente)} (Dupla ${neg.respondente_dupla}), a mão passaria a valer <b>${neg.valor_pedido}</b> ponto(s).`;
+      negociacaoTexto.textContent = neg.pediu + " pediu " + neg.nome_pedido;
+      botaoAceitar.textContent = "Aceitar · vale " + neg.valor_pedido;
+      botaoCorrer.textContent = "Correr · dar " + estado.valor_mao + (estado.valor_mao === 1 ? " ponto" : " pontos");
       botaoAumentar.classList.toggle("escondido", !neg.pode_aumentar);
-      if (neg.pode_aumentar) botaoAumentar.textContent = `Pedir ${neg.proximo_valor}`;
+      if (neg.pode_aumentar) botaoAumentar.textContent = "Aumentar para " + neg.proximo_valor;
       estado.jogadores.filter((j) => j.nome === neg.respondente && j.mao).forEach((j) => {
         const grupo = document.createElement("div");
         const nome = document.createElement("h3");
@@ -324,17 +347,13 @@
       "escondido",
       !(estado.fase === "rodada_concluida" || estado.fase === "mao_concluida")
     );
-    if (estado.fase === "rodada_concluida") {
-      resultadoTitulo.textContent = "Fim da rodada";
-      resultadoTexto.textContent =
-        estado.resultado_rodada.dupla === 0
-          ? "Rodada empatada."
-          : `Dupla ${estado.resultado_rodada.dupla} venceu a rodada (${nomeDaDupla(estado, estado.resultado_rodada.dupla)}).`;
-    } else if (estado.fase === "mao_concluida") {
-      resultadoTitulo.textContent = "Fim da mão";
-      resultadoTexto.textContent =
-        `Dupla ${estado.resultado_mao.dupla} (${nomeDaDupla(estado, estado.resultado_mao.dupla)}) ` +
-        `fez ${estado.resultado_mao.pontos} ponto(s). Placar: ${estado.placar1} x ${estado.placar2}.`;
+    if (!painelResultado.classList.contains("escondido")) {
+      elAviso.textContent = resumoRodada || "";
+      resultadoTitulo.textContent = estado.resultado_mao
+        ? `Dupla ${estado.resultado_mao.dupla} +${estado.resultado_mao.pontos}`
+        : "Fim da rodada";
+      resultadoTexto.textContent = "";
+      botaoContinuar.textContent = estado.resultado_mao ? "Próxima mão" : "Próxima rodada";
     }
 
     if (estado.fase === "fim_partida") {
@@ -343,15 +362,20 @@
       telaFim.classList.remove("escondido");
       fecharTodosOsOverlaysSecundarios();
       const vencedora = estado.fim.dupla_vencedora;
-      elTrofeuTexto.textContent = `Dupla ${vencedora} venceu a partida! (${nomeDaDupla(estado, vencedora)})`;
-      elFimPlacar.textContent = `Placar final: ${estado.fim.placar1_final} x ${estado.fim.placar2_final}`;
+      elTrofeuTexto.textContent = `Dupla ${vencedora} venceu`;
+      elFimPlacar.textContent = `${nomeDaDupla(estado, 1)}   ${estado.fim.placar1_final} × ${estado.fim.placar2_final}   ${nomeDaDupla(estado, 2)}`;
+      const fichas = obterStats();
+      const maximo = Math.max(...fichas.map(p => p.pedidos));
+      document.getElementById("fim-pedidos").textContent = maximo > 0
+        ? "Mais pedidos: " + fichas.filter(p => p.pedidos === maximo).map(p => p.nome).join(", ") + " (" + maximo + ")"
+        : "Nenhum pedido de truco";
       elFimMaoCara.textContent =
         estado.fim.maior_mao > 0
-          ? `Mão mais cara da partida: ${estado.fim.maior_mao} ponto(s), na mão ${estado.fim.numero_maior_mao}.`
+          ? `Mão mais cara: nº ${estado.fim.numero_maior_mao} · ${estado.fim.maior_mao} pts`
           : "";
     }
 
-    salvarPartida(estado);
+    salvarPartida(estado, registros);
     mudarTrilha(trilhaDaMesa(estado));
     efeitos(estado);
     return estado;
@@ -578,7 +602,11 @@
     const busca = textoParaBusca(statsBusca.value);
     const lista = rankingComUltima().filter(p => textoParaBusca(p.nome).includes(busca))
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-    statsConteudo.innerHTML = lista.length ? tabelaStats(lista, true) : busca
+    statsConteudo.innerHTML = lista.length ? lista.map(p => `<article class="ficha-fregues"><h3>${escaparHtml(p.nome)}</h3>
+      <dl>${[["Partidas", p.partidas], ["Vitórias", p.vitorias], ["Mãos ganhas", p.maos_ganhas],
+        ["Pedidos", p.pedidos], ["Recebidos", p.recebidos], ["Fugas", p.corridos],
+        ["Taxa de fuga", p.recebidos ? taxaFuga(p).toFixed(1) + "%" : "—"]].map(([nome, valor]) =>
+        `<div><dt>${nome}</dt><dd>${valor}</dd></div>`).join("")}</dl></article>`).join("") : busca
       ? '<p role="status">Nenhum jogador encontrado.</p>'
       : '<p role="status">A caderneta ainda está vazia. Abra uma mesa para cadastrar os jogadores.</p>';
   }
@@ -988,7 +1016,7 @@
     ]);
   }
 
-  function salvarPartida(estado) {
+  function salvarPartida(estado, registros = obterVar()) {
     if (!estado.mao) return;
     dadosBar.ultima = {
       mao: estado.mao, rodada: estado.rodada, placar: [estado.placar1, estado.placar2],
@@ -1000,7 +1028,7 @@
         vitorias: Number(!!estado.fim && estado.jogadores.some(
           (j) => j.nome === p.nome && j.dupla === estado.fim.dupla_vencedora)),
       })),
-      var: obterVar(), sinais: sinais.slice(),
+      var: registros, sinais: sinais.slice(),
       aviso: estado.aviso,
       // A semente e as ações reconstituem as mãos, a fila e o VAR pelo próprio motor.
       retomada: !estado.fim && partidaAtiva ? {
@@ -1130,8 +1158,28 @@
     abrirChat(dadosBar.ultima.sinais);
   });
 
+  const viraGuia = document.getElementById("guia-vira");
+  viraGuia.innerHTML = valoresCartas.map(v => `<option>${v}</option>`).join("");
+  viraGuia.value = "7";
+  function mostrarManilhas() {
+    const rotulo = valoresCartas[(valoresCartas.indexOf(viraGuia.value) + 1) % valoresCartas.length];
+    document.getElementById("guia-manilhas").replaceChildren(...naipesManilha.map(naipe => {
+      const carta = elementoCarta({ rotulo, naipe }, { pequena: true });
+      carta.setAttribute("aria-label", rotulo + " de " + naipe);
+      return carta;
+    }));
+  }
+  viraGuia.addEventListener("change", mostrarManilhas);
+  const projetor = document.getElementById("modo-projetor");
+  try { projetor.checked = localStorage.getItem("barProjetor") === "1"; } catch (_) {}
+  document.body.classList.toggle("projetor", projetor.checked);
+  projetor.addEventListener("change", () => {
+    document.body.classList.toggle("projetor", projetor.checked);
+    try { localStorage.setItem("barProjetor", projetor.checked ? "1" : "0"); } catch (_) {}
+  });
   function desenharForca() {
-    document.getElementById("forca-cartas").innerHTML = ["4", "5", "6", "7", "Q", "J", "K", "A", "2", "3"].map((r, i) =>
+    mostrarManilhas();
+    document.getElementById("forca-cartas").innerHTML = valoresCartas.map((r, i) =>
       `<div class="carta pequena"><div class="naipe-centro"><span class="r">${r}</span></div><span class="peso">${i + 1}</span></div>`).join("");
   }
   document.addEventListener("click", (e) => {
@@ -1150,6 +1198,7 @@
       if (a.dataset.abre === "modal-ranking") desenharRanking();
       if (a.dataset.abre === "modal-ultima") desenharUltima();
       document.getElementById(a.dataset.abre).classList.remove("escondido");
+      if (a.classList.contains("jukebox-parede")) jukebox.focus();
     }
     const f = e.target.closest("[data-fecha]");
     if (f) f.closest(".sobreposicao").classList.add("escondido");
@@ -1355,7 +1404,11 @@
     const faixas = playlists.get(grupo) || playlists.get(grupo === "menu" ? "menu" : "partida");
     if (faixas?.length) {
       pararMusica();
-      playerTrilha.src = sortearFaixa(grupo, faixas).url;
+      const faixa = sortearFaixa(grupo, faixas);
+      playerTrilha.src = faixa.url;
+      const titulo = decodeURIComponent(faixa.url.split("/").pop()).replace(/\.[^.]+$/, "").replace(/[-_]/g, " ");
+      botaoPular.dataset.faixa = titulo;
+      botaoPular.title = "Pular música · " + titulo;
     } else {
       playerTrilha.removeAttribute("src");
       playerTrilha.load();
