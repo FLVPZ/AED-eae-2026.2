@@ -568,6 +568,56 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .pular-musica.escondido { display: none; }
 @media (max-width: 600px) { .pular-musica span { display: none; } .pular-musica { padding: 6px 10px; } }
 
+/* Cadastro: parceiros frente a frente. */
+.tela-cadastro { max-width: 680px; }
+.mapa-assentos { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 14%; margin: 12px 0; }
+.mapa-assentos::before { content: ""; position: absolute; z-index: -1; inset: 11% 21%; border: 6px solid #af7914; border-radius: 50%; background: radial-gradient(ellipse at 35% 30%, #ffdc62, #e7ad24); }
+.mapa-assentos .campo-dupla { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 4px; padding: 6px; margin: 0; border: 1px solid #cabda4; border-radius: 10px; background: var(--creme); }
+.mapa-assentos .rotulo-dupla { grid-column: span 2; width: auto; padding: 2px; }
+.mapa-assentos input { width: 100%; padding: 6px; }
+.mapa-assentos .campo-dupla:nth-child(1), .mapa-assentos .campo-dupla:nth-child(3) { grid-column: span 2; justify-self: center; width: 44%; }
+.mapa-assentos .campo-dupla:nth-child(1) { grid-row: 3; }
+.mapa-assentos .campo-dupla:nth-child(2) { grid-area: 2 / 2; }
+.mapa-assentos .campo-dupla:nth-child(3) { grid-row: 1; }
+.mapa-assentos .campo-dupla:nth-child(4) { grid-area: 2 / 1; }
+@media (max-width: 520px) {
+  .mapa-assentos { gap: 4px; }
+  .mapa-assentos .campo-dupla { grid-template-columns: 1fr; justify-items: center; }
+  .mapa-assentos .rotulo-dupla { grid-column: auto; padding-inline: 8px; }
+}
+/* Consulta: uma ficha por nome e dois murais com materiais distintos. */
+#stats-conteudo { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(180px,100%),1fr)); gap: 10px; }
+.ficha-fregues { border: 1px solid #b9a281; border-top: 4px solid #ad6827; padding: 10px 12px; background: #fffaf0; border-radius: 3px; }
+.ficha-fregues h3 { margin: 0; overflow-wrap: anywhere; }
+.ficha-fregues dl { margin: 8px 0 0; }
+.ficha-fregues dl div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted #c6b798; font-size: .88rem; }
+.ficha-fregues dd { margin: 0; font-weight: bold; }
+#ranking-corpo { border: 3px solid #98632e; padding: 6px; background: #fff9e8; }
+.mural-vergonha { padding: 8px 12px; background: #254338; color: #fff8df; border: 4px solid #916537; }
+.mural-vergonha h3 { margin: 3px 0 9px; }
+.mural-vergonha table, .mural-vergonha td, .mural-vergonha th { color: inherit; background: transparent; }
+/* Informação da mão junto ao placar e às cartas. */
+.carta.carta-decisiva { outline: 4px solid #006c47; outline-offset: 2px; }
+#resultado-texto:empty, #overlay-pronto-nome:empty { display: none; }
+.painel-resultado { display: flex; align-items: center; justify-content: space-around; gap: 8px; }
+.painel-resultado .botao-grande { width: auto; margin: 0; padding: 8px; }
+.simulador, #guia-manilhas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; }
+.simulador { margin-block: 8px; }
+.simulador select { font: inherit; }
+.modo-projetor { display: block; margin: 14px 0; }
+.projetor .dupla-placar .nomes, .projetor .chip-info, .projetor .cartao-assento .nome, .projetor .chip-valor-mao, .projetor .aviso-mesa { font-size: clamp(.95rem,1.5vw,1.35rem); }
+.projetor .dupla-placar .num { font-size: 2.8rem; }
+.projetor .barra-acoes .botao, .projetor .painel-vez button { font-size: 1.12rem; }
+.projetor .vira-area .carta { scale: 1.14; transform-origin: top center; }
+/* Vitrola da parede do bar. */
+.jukebox-parede { display: none; }
+.abertura-ativa .jukebox-parede { position: absolute; z-index: 2; left: 60%; top: 25vh; width: 78px; height: 100px; display: grid; align-items: end; padding: 0 4px 10px; cursor: pointer; border: 4px solid #512e21; border-radius: 48px 48px 9px 9px; background: radial-gradient(circle at 50% 35%, #ffd568 0 8%, #5b2826 9% 19%, #f5a546 20% 25%, transparent 26%), repeating-linear-gradient(0deg,#7a3024 0 5px,#ac4830 5px 8px); box-shadow: inset 0 0 0 3px #e7b967, 2px 4px 0 #593a28; }
+.jukebox-parede span { background: #ffdf87; color: #46291b; border-radius: 3px; font: 1rem var(--titulo); }
+@media(max-width: 900px) { .abertura-ativa .jukebox-parede { left: 12px; top: 22vh; width: 66px; height: 82px; } }
+.tela-fim { border-radius: 2px; background: repeating-linear-gradient(0deg, transparent 0 26px,#e4dbc5 27px,transparent 28px),#fff9e8; border: 1px solid #ab9676; border-top: 6px double #806951; box-shadow: 0 6px 20px #34261c55; }
+.tela-fim h2 { font: 1.65rem var(--titulo); margin: 0; }
+#fim-placar { border-block: 1px dashed #9c8366; padding: 10px 0; font-weight: bold; }
+
 </style>
 </head>
 <body class="abertura-ativa">
@@ -606,6 +656,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 </svg>
 </div>
 
+<button type="button" class="jukebox-parede" data-abre="modal-estilo" aria-label="Escolher música na jukebox"><span>Jukebox</span></button>
 <button type="button" id="pular-musica" class="pular-musica escondido" title="Pular música" aria-label="Pular música">⏭ <span>Pular música</span></button>
 <div class="topo-bar">
   <h1 class="logo-bar">Bar do Pato 🦆</h1>
@@ -619,6 +670,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   <h2>Quem senta na mesa?</h2>
   <p id="aviso-nova-partida" class="aviso-carregar escondido">Ao abrir uma nova mesa, ela substitui a partida salva para carregar. As estatísticas anteriores ficam na caderneta.</p>
   <form id="form-cadastro">
+    <div class="mapa-assentos">
     <div class="campo-dupla">
       <span class="rotulo-dupla d1">Dupla 1</span>
       <button type="button" class="botao-perfil" data-i="0" title="Montar personagem"></button><input id="nome-jogador-0" maxlength="29" placeholder="Jogador 1" required autocomplete="off">
@@ -635,6 +687,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
       <span class="rotulo-dupla d2">Dupla 2</span>
       <button type="button" class="botao-perfil" data-i="3" title="Montar personagem"></button><input id="nome-jogador-3" maxlength="29" placeholder="Jogador 4" required autocomplete="off">
     </div>
+    </div>
     <div class="erro-cadastro" id="erro-cadastro"></div>
     <button class="botao-grande" type="submit">Abrir a mesa</button>
   </form>
@@ -643,7 +696,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 
 <!-- ======================= TELA DE FIM DE PARTIDA ======================= -->
 <div id="tela-fim" class="tela-fim escondido">
-  <div class="trofeu">🏆</div><div class="podio" id="fim-podio"></div>
+  <h2>Comanda da mesa</h2><div class="podio" id="fim-podio"></div>
   <div class="vencedor" id="fim-vencedor"></div>
   <p id="fim-placar"></p>
   <button class="botao secundario" data-abre="modal-ranking" type="button">Ver ranking</button>
@@ -697,7 +750,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     <div class="quem" id="overlay-pronto-nome"></div>
     <button type="button" class="revelar-mao" id="botao-confirmar-pronto">
       <span class="dorsos-privados" aria-hidden="true"></span>
-      <span>Revelar minha mão</span>
+      <span id="convite-revelar">Revelar mão</span>
     </button>
   </div>
 <div class="painel-vez escondido" id="overlay-negociacao">
@@ -791,8 +844,8 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     </section>
     <section id="guia-forca" hidden>
       <h3>Da mais fraca à mais forte</h3><div class="forca-linha" id="forca-cartas"></div>
-      <div class="guia-pagina"><div><h3>Cartas comuns</h3><p>Só o valor decide. Cartas de mesmo valor empatam, mesmo com naipes diferentes.</p></div>
-      <div><h3>Vira e manilha</h3><p>O valor seguinte à vira vence qualquer carta comum. Se virar 7, as damas são manilhas. Depois do 3, volta ao 4.</p></div>
+      <div class="simulador"><label>Vira <select id="guia-vira"></select></label><span>Manilhas</span><span id="guia-manilhas"></span></div><div class="guia-pagina"><div><h3>Cartas comuns</h3><p>Só o valor decide. Cartas de mesmo valor empatam, mesmo com naipes diferentes.</p></div>
+      <div><h3>Vira e manilha</h3><p>O valor seguinte à vira vence qualquer carta comum. Depois do 3, volta ao 4.</p></div>
       <div><h3>Entre manilhas</h3><p>Da mais fraca à mais forte: ♦ ouros, ♠ espadas, ♥ copas e ♣ paus. A de paus é o Zap.</p></div></div>
     </section>
     <button class="botao-grande" id="ajuda-fechar">Voltar ao menu</button>
@@ -811,7 +864,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     </label>
     <label for="volume-musica" class="volume">Música <output for="volume-musica"></output><input id="volume-musica" type="range" min="0" max="100"></label>
     <label for="volume-efeitos" class="volume">Efeitos sonoros <output for="volume-efeitos"></output><input id="volume-efeitos" type="range" min="0" max="100"></label>
-    <div id="estilo-opcoes"></div></div>
+    <label class="modo-projetor"><input type="checkbox" id="modo-projetor"> Modo apresentação</label><div id="estilo-opcoes"></div></div>
     <div class="amostra"><h3>Prévia da mesa</h3><div class="mesa-oval mesa-amostra" id="amostra-cartas"></div></div></div><button class="botao-grande" id="estilo-ok">Pronto</button><button class="botao-menu creditos-menu" data-abre="modal-creditos">Créditos 🦆</button></div></div>
 <nav class="abertura" id="abertura" aria-label="Menu inicial">
   <button class="botao-menu" id="ab-jogar">Novo jogo</button>
@@ -1073,6 +1126,24 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   // ---------------------------------------------------------------------
   // Renderizacao principal: le o estado do motor e desenha tudo.
   // ---------------------------------------------------------------------
+  const valoresCartas = ["4", "5", "6", "7", "Q", "J", "K", "A", "2", "3"];
+  const naipesManilha = ["ouros", "espadas", "copas", "paus"];
+
+  function mostrarRodadas(estado, registros) {
+    if (estado.mesa.length !== 4) return;
+    const rodada = registros.find(r => r.mao === estado.mao && r.rodada === estado.rodada &&
+      !r.em_andamento && !r.encerrada_por_fuga);
+    if (!rodada) return;
+    const peso = c => c.manilha ? 10 + naipesManilha.indexOf(c.naipe) : valoresCartas.indexOf(c.rotulo);
+    const maior = Math.max(...estado.mesa.map(e => peso(e.carta)));
+    const fortes = estado.mesa.filter(e => peso(e.carta) === maior);
+    fortes.forEach(e => elCartasMesa.querySelector(`[data-pos="${e.assento}"] .carta`)?.classList.add("carta-decisiva"));
+    if (!rodada.dupla_vencedora) return "Rodada empatada";
+    const e = fortes[0];
+    const dono = fortes.length === 1 ? estado.jogadores[e.assento].nome : "Dupla " + rodada.dupla_vencedora;
+    return `${dono} levou com ${e.carta.rotulo}${SIMBOLO_NAIPE[e.carta.naipe]}`;
+  }
+
   function renderizar() {
     const estado = obterEstado();
 
@@ -1118,6 +1189,8 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
         voar(cEl, assentosEl[entrada.assento], entrada.carta);
       }
     });
+    const registros = obterVar();
+    const resumoRodada = mostrarRodadas(estado, registros);
     ultimaQtdMesa = estado.mesa.length;
     ultimaMao = estado.mao;
 
@@ -1125,7 +1198,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     const jogadorVez = estado.jogadores.find((j) => j.vez);
     if (estado.fase === "jogando" && estado.visivel && jogadorVez && jogadorVez.mao) {
       elPainelVez.classList.remove("escondido");
-      elQuemJoga.textContent = `Sua vez, ${jogadorVez.nome} (Dupla ${jogadorVez.dupla})`;
+      elQuemJoga.textContent = estado.mao === 1 && estado.rodada === 1 && !estado.mesa.length ? "Clique ou arraste uma carta" : "Escolha uma carta";
       elLequeMao.innerHTML = "";
       jogadorVez.mao.forEach((carta, idx) => {
         const el = elementoCarta(carta);
@@ -1159,9 +1232,8 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
         estado.fase === "negociacao"
           ? estado.negociacao.respondente
           : (jogadorVez ? jogadorVez.nome : "");
-      overlayProntoNome.textContent = estado.negociacao
-        ? `${alvo}, responda ao pedido de ${estado.negociacao.nome_pedido}`
-        : `Sua vez, ${alvo}`;
+      overlayProntoNome.textContent = estado.negociacao ? "Responder ao pedido" : "";
+      document.getElementById("convite-revelar").textContent = alvo + ", toque para revelar";
       const jogador = estado.jogadores.find((j) => j.nome === alvo);
       botaoConfirmarPronto.querySelector(".dorsos-privados").innerHTML =
         '<i class="padrao-dorso-grande"></i>'.repeat(jogador.cartas_na_mao);
@@ -1175,11 +1247,11 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     negociacaoMaos.replaceChildren();
     if (estado.fase === "negociacao" && estado.visivel) {
       const neg = estado.negociacao;
-      negociacaoTexto.innerHTML =
-        `<b>${escaparHtml(neg.pediu)}</b> (Dupla ${neg.dupla_pediu}) pediu <b>${neg.nome_pedido}</b>.<br>` +
-        `${escaparHtml(neg.respondente)} (Dupla ${neg.respondente_dupla}), a mão passaria a valer <b>${neg.valor_pedido}</b> ponto(s).`;
+      negociacaoTexto.textContent = neg.pediu + " pediu " + neg.nome_pedido;
+      botaoAceitar.textContent = "Aceitar · vale " + neg.valor_pedido;
+      botaoCorrer.textContent = "Correr · dar " + estado.valor_mao + (estado.valor_mao === 1 ? " ponto" : " pontos");
       botaoAumentar.classList.toggle("escondido", !neg.pode_aumentar);
-      if (neg.pode_aumentar) botaoAumentar.textContent = `Pedir ${neg.proximo_valor}`;
+      if (neg.pode_aumentar) botaoAumentar.textContent = "Aumentar para " + neg.proximo_valor;
       estado.jogadores.filter((j) => j.nome === neg.respondente && j.mao).forEach((j) => {
         const grupo = document.createElement("div");
         const nome = document.createElement("h3");
@@ -1197,17 +1269,13 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
       "escondido",
       !(estado.fase === "rodada_concluida" || estado.fase === "mao_concluida")
     );
-    if (estado.fase === "rodada_concluida") {
-      resultadoTitulo.textContent = "Fim da rodada";
-      resultadoTexto.textContent =
-        estado.resultado_rodada.dupla === 0
-          ? "Rodada empatada."
-          : `Dupla ${estado.resultado_rodada.dupla} venceu a rodada (${nomeDaDupla(estado, estado.resultado_rodada.dupla)}).`;
-    } else if (estado.fase === "mao_concluida") {
-      resultadoTitulo.textContent = "Fim da mão";
-      resultadoTexto.textContent =
-        `Dupla ${estado.resultado_mao.dupla} (${nomeDaDupla(estado, estado.resultado_mao.dupla)}) ` +
-        `fez ${estado.resultado_mao.pontos} ponto(s). Placar: ${estado.placar1} x ${estado.placar2}.`;
+    if (!painelResultado.classList.contains("escondido")) {
+      elAviso.textContent = resumoRodada || "";
+      resultadoTitulo.textContent = estado.resultado_mao
+        ? `Dupla ${estado.resultado_mao.dupla} +${estado.resultado_mao.pontos}`
+        : "Fim da rodada";
+      resultadoTexto.textContent = "";
+      botaoContinuar.textContent = estado.resultado_mao ? "Próxima mão" : "Próxima rodada";
     }
 
     if (estado.fase === "fim_partida") {
@@ -1216,15 +1284,15 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
       telaFim.classList.remove("escondido");
       fecharTodosOsOverlaysSecundarios();
       const vencedora = estado.fim.dupla_vencedora;
-      elTrofeuTexto.textContent = `Dupla ${vencedora} venceu a partida! (${nomeDaDupla(estado, vencedora)})`;
-      elFimPlacar.textContent = `Placar final: ${estado.fim.placar1_final} x ${estado.fim.placar2_final}`;
+      elTrofeuTexto.textContent = `Dupla ${vencedora} venceu`;
+      elFimPlacar.textContent = `${nomeDaDupla(estado, 1)}   ${estado.fim.placar1_final} × ${estado.fim.placar2_final}   ${nomeDaDupla(estado, 2)}`;
       elFimMaoCara.textContent =
         estado.fim.maior_mao > 0
-          ? `Mão mais cara da partida: ${estado.fim.maior_mao} ponto(s), na mão ${estado.fim.numero_maior_mao}.`
+          ? `Mão mais cara: nº ${estado.fim.numero_maior_mao} · ${estado.fim.maior_mao} pts`
           : "";
     }
 
-    salvarPartida(estado);
+    salvarPartida(estado, registros);
     mudarTrilha(trilhaDaMesa(estado));
     efeitos(estado);
     return estado;
@@ -1451,7 +1519,11 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     const busca = textoParaBusca(statsBusca.value);
     const lista = rankingComUltima().filter(p => textoParaBusca(p.nome).includes(busca))
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-    statsConteudo.innerHTML = lista.length ? tabelaStats(lista, true) : busca
+    statsConteudo.innerHTML = lista.length ? lista.map(p => `<article class="ficha-fregues"><h3>${escaparHtml(p.nome)}</h3>
+      <dl>${[["Partidas", p.partidas], ["Vitórias", p.vitorias], ["Mãos ganhas", p.maos_ganhas],
+        ["Pedidos", p.pedidos], ["Recebidos", p.recebidos], ["Fugas", p.corridos],
+        ["Taxa de fuga", p.recebidos ? taxaFuga(p).toFixed(1) + "%" : "—"]].map(([nome, valor]) =>
+        `<div><dt>${nome}</dt><dd>${valor}</dd></div>`).join("")}</dl></article>`).join("") : busca
       ? '<p role="status">Nenhum jogador encontrado.</p>'
       : '<p role="status">A caderneta ainda está vazia. Abra uma mesa para cadastrar os jogadores.</p>';
   }
@@ -1861,7 +1933,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     ]);
   }
 
-  function salvarPartida(estado) {
+  function salvarPartida(estado, registros = obterVar()) {
     if (!estado.mao) return;
     dadosBar.ultima = {
       mao: estado.mao, rodada: estado.rodada, placar: [estado.placar1, estado.placar2],
@@ -1873,7 +1945,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
         vitorias: Number(!!estado.fim && estado.jogadores.some(
           (j) => j.nome === p.nome && j.dupla === estado.fim.dupla_vencedora)),
       })),
-      var: obterVar(), sinais: sinais.slice(),
+      var: registros, sinais: sinais.slice(),
       aviso: estado.aviso,
       // A semente e as ações reconstituem as mãos, a fila e o VAR pelo próprio motor.
       retomada: !estado.fim && partidaAtiva ? {
@@ -1959,21 +2031,21 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   }
 
   function desenharRanking() {
-    const lista = rankingComUltima().sort((a, b) => b.vitorias - a.vitorias ||
-      b.maos_ganhas - a.maos_ganhas || a.partidas - b.partidas || a.nome.localeCompare(b.nome));
+    const lista = rankingComUltima().sort((a, b) => a.maos_ganhas - b.maos_ganhas ||
+      a.nome.localeCompare(b.nome, "pt-BR"));
     document.getElementById("ranking-corpo").innerHTML = lista.length
       ? tabelaStats(lista, true)
       : "<p>Ninguém no mural ainda. Jogue uma partida para aparecer aqui.</p>";
 
-    const fugiram = lista.filter(p => p.corridos > 0 && p.recebidos > 0)
+    const porTaxaDeFuga = lista.slice()
       .sort((a, b) => taxaFuga(b) - taxaFuga(a) || a.nome.localeCompare(b.nome, "pt-BR"));
-    document.getElementById("vergonha-corpo").innerHTML = fugiram.length
+    document.getElementById("vergonha-corpo").innerHTML = porTaxaDeFuga.length
       ? `<div class="rolagem-tabela"><table class="tabela-stats">
           <thead><tr><th>Jogador</th><th>Fugas</th><th>Pedidos recebidos</th><th>Taxa de fuga</th></tr></thead>
-          <tbody>${fugiram.map(p => `<tr><td>${escaparHtml(p.nome)}</td><td>${p.corridos}</td>
-            <td>${p.recebidos}</td><td>${taxaFuga(p).toFixed(1)}%</td></tr>`).join("")}</tbody>
+          <tbody>${porTaxaDeFuga.map(p => `<tr><td>${escaparHtml(p.nome)}</td><td>${p.corridos}</td>
+            <td>${p.recebidos}</td><td>${p.recebidos > 0 ? taxaFuga(p).toFixed(1) + "%" : "Sem pedidos recebidos"}</td></tr>`).join("")}</tbody>
         </table></div>`
-      : "<p>Nenhuma fuga registrada.</p>";
+      : "<p>Nenhum jogador cadastrado.</p>";
   }
 
   function desenharUltima() {
@@ -2003,8 +2075,28 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
     abrirChat(dadosBar.ultima.sinais);
   });
 
+  const viraGuia = document.getElementById("guia-vira");
+  viraGuia.innerHTML = valoresCartas.map(v => `<option>${v}</option>`).join("");
+  viraGuia.value = "7";
+  function mostrarManilhas() {
+    const rotulo = valoresCartas[(valoresCartas.indexOf(viraGuia.value) + 1) % valoresCartas.length];
+    document.getElementById("guia-manilhas").replaceChildren(...naipesManilha.map(naipe => {
+      const carta = elementoCarta({ rotulo, naipe }, { pequena: true });
+      carta.setAttribute("aria-label", rotulo + " de " + naipe);
+      return carta;
+    }));
+  }
+  viraGuia.addEventListener("change", mostrarManilhas);
+  const projetor = document.getElementById("modo-projetor");
+  try { projetor.checked = localStorage.getItem("barProjetor") === "1"; } catch (_) {}
+  document.body.classList.toggle("projetor", projetor.checked);
+  projetor.addEventListener("change", () => {
+    document.body.classList.toggle("projetor", projetor.checked);
+    try { localStorage.setItem("barProjetor", projetor.checked ? "1" : "0"); } catch (_) {}
+  });
   function desenharForca() {
-    document.getElementById("forca-cartas").innerHTML = ["4", "5", "6", "7", "Q", "J", "K", "A", "2", "3"].map((r, i) =>
+    mostrarManilhas();
+    document.getElementById("forca-cartas").innerHTML = valoresCartas.map((r, i) =>
       `<div class="carta pequena"><div class="naipe-centro"><span class="r">${r}</span></div><span class="peso">${i + 1}</span></div>`).join("");
   }
   document.addEventListener("click", (e) => {
@@ -2023,6 +2115,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
       if (a.dataset.abre === "modal-ranking") desenharRanking();
       if (a.dataset.abre === "modal-ultima") desenharUltima();
       document.getElementById(a.dataset.abre).classList.remove("escondido");
+      if (a.classList.contains("jukebox-parede")) jukebox.focus();
     }
     const f = e.target.closest("[data-fecha]");
     if (f) f.closest(".sobreposicao").classList.add("escondido");

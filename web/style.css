@@ -560,3 +560,53 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
 .pular-musica:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tinta); }
 .pular-musica.escondido { display: none; }
 @media (max-width: 600px) { .pular-musica span { display: none; } .pular-musica { padding: 6px 10px; } }
+
+/* Cadastro: parceiros frente a frente. */
+.tela-cadastro { max-width: 680px; }
+.mapa-assentos { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 14%; margin: 12px 0; }
+.mapa-assentos::before { content: ""; position: absolute; z-index: -1; inset: 11% 21%; border: 6px solid #af7914; border-radius: 50%; background: radial-gradient(ellipse at 35% 30%, #ffdc62, #e7ad24); }
+.mapa-assentos .campo-dupla { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 4px; padding: 6px; margin: 0; border: 1px solid #cabda4; border-radius: 10px; background: var(--creme); }
+.mapa-assentos .rotulo-dupla { grid-column: span 2; width: auto; padding: 2px; }
+.mapa-assentos input { width: 100%; padding: 6px; }
+.mapa-assentos .campo-dupla:nth-child(1), .mapa-assentos .campo-dupla:nth-child(3) { grid-column: span 2; justify-self: center; width: 44%; }
+.mapa-assentos .campo-dupla:nth-child(1) { grid-row: 3; }
+.mapa-assentos .campo-dupla:nth-child(2) { grid-area: 2 / 2; }
+.mapa-assentos .campo-dupla:nth-child(3) { grid-row: 1; }
+.mapa-assentos .campo-dupla:nth-child(4) { grid-area: 2 / 1; }
+@media (max-width: 520px) {
+  .mapa-assentos { gap: 4px; }
+  .mapa-assentos .campo-dupla { grid-template-columns: 1fr; justify-items: center; }
+  .mapa-assentos .rotulo-dupla { grid-column: auto; padding-inline: 8px; }
+}
+/* Consulta: uma ficha por nome e dois murais com materiais distintos. */
+#stats-conteudo { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(180px,100%),1fr)); gap: 10px; }
+.ficha-fregues { border: 1px solid #b9a281; border-top: 4px solid #ad6827; padding: 10px 12px; background: #fffaf0; border-radius: 3px; }
+.ficha-fregues h3 { margin: 0; overflow-wrap: anywhere; }
+.ficha-fregues dl { margin: 8px 0 0; }
+.ficha-fregues dl div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted #c6b798; font-size: .88rem; }
+.ficha-fregues dd { margin: 0; font-weight: bold; }
+#ranking-corpo { border: 3px solid #98632e; padding: 6px; background: #fff9e8; }
+.mural-vergonha { padding: 8px 12px; background: #254338; color: #fff8df; border: 4px solid #916537; }
+.mural-vergonha h3 { margin: 3px 0 9px; }
+.mural-vergonha table, .mural-vergonha td, .mural-vergonha th { color: inherit; background: transparent; }
+/* Informação da mão junto ao placar e às cartas. */
+.carta.carta-decisiva { outline: 4px solid #006c47; outline-offset: 2px; }
+#resultado-texto:empty, #overlay-pronto-nome:empty { display: none; }
+.painel-resultado { display: flex; align-items: center; justify-content: space-around; gap: 8px; }
+.painel-resultado .botao-grande { width: auto; margin: 0; padding: 8px; }
+.simulador, #guia-manilhas { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; }
+.simulador { margin-block: 8px; }
+.simulador select { font: inherit; }
+.modo-projetor { display: block; margin: 14px 0; }
+.projetor .dupla-placar .nomes, .projetor .chip-info, .projetor .cartao-assento .nome, .projetor .chip-valor-mao, .projetor .aviso-mesa { font-size: clamp(.95rem,1.5vw,1.35rem); }
+.projetor .dupla-placar .num { font-size: 2.8rem; }
+.projetor .barra-acoes .botao, .projetor .painel-vez button { font-size: 1.12rem; }
+.projetor .vira-area .carta { scale: 1.14; transform-origin: top center; }
+/* Vitrola da parede do bar. */
+.jukebox-parede { display: none; }
+.abertura-ativa .jukebox-parede { position: absolute; z-index: 2; left: 60%; top: 25vh; width: 78px; height: 100px; display: grid; align-items: end; padding: 0 4px 10px; cursor: pointer; border: 4px solid #512e21; border-radius: 48px 48px 9px 9px; background: radial-gradient(circle at 50% 35%, #ffd568 0 8%, #5b2826 9% 19%, #f5a546 20% 25%, transparent 26%), repeating-linear-gradient(0deg,#7a3024 0 5px,#ac4830 5px 8px); box-shadow: inset 0 0 0 3px #e7b967, 2px 4px 0 #593a28; }
+.jukebox-parede span { background: #ffdf87; color: #46291b; border-radius: 3px; font: 1rem var(--titulo); }
+@media(max-width: 900px) { .abertura-ativa .jukebox-parede { left: 12px; top: 22vh; width: 66px; height: 82px; } }
+.tela-fim { border-radius: 2px; background: repeating-linear-gradient(0deg, transparent 0 26px,#e4dbc5 27px,transparent 28px),#fff9e8; border: 1px solid #ab9676; border-top: 6px double #806951; box-shadow: 0 6px 20px #34261c55; }
+.tela-fim h2 { font: 1.65rem var(--titulo); margin: 0; }
+#fim-placar { border-block: 1px dashed #9c8366; padding: 10px 0; font-weight: bold; }
