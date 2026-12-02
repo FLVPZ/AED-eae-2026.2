@@ -859,8 +859,10 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
         <option value="original">Game</option>
         <option value="sertanejo" selected>Sertanejo</option>
         <option value="samba">Samba e pagode</option>
+        <option value="bossa">Bossa nova e MPB</option>
         <option value="roda">Choro e marchinhas</option>
         <option value="rock">Rock</option>
+        <option value="evidencias">Evidências</option>
       </select>
     </label>
     <label for="volume-musica" class="volume">Música <output for="volume-musica"></output><input id="volume-musica" type="range" min="0" max="100"></label>
@@ -2253,7 +2255,7 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
   const ultimaFaixa = new Map();
   const jukebox = document.getElementById("jukebox");
   const estilosMusicais = {
-    sertanejo: ["evidencias", "sinonimos", "saudade-da-minha-terra", "luar", "cabocla", "tropeiro"],
+    sertanejo: ["evidencias", "sinonimos", "saudade-da-minha-terra", "luar", "cabocla", "tropeiro", "peao-todo-tatuado"],
     samba: ["cheia-de-manias", "nao-deixe-o-samba-morrer", "camisa-10", "fala-meu-louro"],
     roda: [
       "pe-de-anjo", "abre-alas", "brejeiro", "dengoso",
@@ -2262,6 +2264,8 @@ body.em-jogo.cen-junina { background-color: #a8744a; background-image: repeating
       "te-amo", "sultana", "mariana-em-sarrilho", "cigana-de-catumbi",
     ],
     rock: ["i-was-made-for-lovin-you"],
+    bossa: ["chega-de-saudade", "folhetim"],
+    evidencias: ["evidencias"],
   };
   try {
     const salvo = localStorage.getItem("barDoPatoJukebox");
