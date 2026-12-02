@@ -1335,6 +1335,7 @@
       "te-amo", "sultana", "mariana-em-sarrilho", "cigana-de-catumbi",
     ],
     rock: ["i-was-made-for-lovin-you"],
+    evidencias: ["evidencias"],
   };
   try {
     const salvo = localStorage.getItem("barDoPatoJukebox");
