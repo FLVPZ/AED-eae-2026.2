@@ -1105,21 +1105,21 @@
   }
 
   function desenharRanking() {
-    const lista = rankingComUltima().sort((a, b) => b.vitorias - a.vitorias ||
-      b.maos_ganhas - a.maos_ganhas || a.partidas - b.partidas || a.nome.localeCompare(b.nome));
+    const lista = rankingComUltima().sort((a, b) => a.maos_ganhas - b.maos_ganhas ||
+      a.nome.localeCompare(b.nome, "pt-BR"));
     document.getElementById("ranking-corpo").innerHTML = lista.length
       ? tabelaStats(lista, true)
       : "<p>Ninguém no mural ainda. Jogue uma partida para aparecer aqui.</p>";
 
-    const fugiram = lista.filter(p => p.corridos > 0 && p.recebidos > 0)
+    const porTaxaDeFuga = lista.slice()
       .sort((a, b) => taxaFuga(b) - taxaFuga(a) || a.nome.localeCompare(b.nome, "pt-BR"));
-    document.getElementById("vergonha-corpo").innerHTML = fugiram.length
+    document.getElementById("vergonha-corpo").innerHTML = porTaxaDeFuga.length
       ? `<div class="rolagem-tabela"><table class="tabela-stats">
           <thead><tr><th>Jogador</th><th>Fugas</th><th>Pedidos recebidos</th><th>Taxa de fuga</th></tr></thead>
-          <tbody>${fugiram.map(p => `<tr><td>${escaparHtml(p.nome)}</td><td>${p.corridos}</td>
-            <td>${p.recebidos}</td><td>${taxaFuga(p).toFixed(1)}%</td></tr>`).join("")}</tbody>
+          <tbody>${porTaxaDeFuga.map(p => `<tr><td>${escaparHtml(p.nome)}</td><td>${p.corridos}</td>
+            <td>${p.recebidos}</td><td>${p.recebidos > 0 ? taxaFuga(p).toFixed(1) + "%" : "Sem pedidos recebidos"}</td></tr>`).join("")}</tbody>
         </table></div>`
-      : "<p>Nenhuma fuga registrada.</p>";
+      : "<p>Nenhum jogador cadastrado.</p>";
   }
 
   function desenharUltima() {
