@@ -2,19 +2,19 @@
 
 Jogo de Truco Paulista para quatro jogadores em duas duplas. Vence a primeira dupla a fazer 12 pontos. O projeto foi desenvolvido em C para a disciplina de Algoritmos e Estrutura de Dados do SENAI CIMATEC (2026.2).
 
-## Como jogar no navegador
+## Como abrir o jogo
 
-1. Na página do repositório, selecione **main** e clique em **Code → Download ZIP**.
-2. Extraia o ZIP inteiro. No Windows, clique com o botão direito no arquivo e escolha **Extrair Tudo**.
-3. Abra `web/dist/index.html` no Chrome ou Edge. O jogo funciona offline, sem instalação.
-4. Clique em **Novo jogo**, informe os quatro nomes e escolha **Abrir a mesa**. As regras ficam em **Como jogar**. Em **Configurações → Jukebox**, o estilo inicial é **Sertanejo**. Selecione **Game** para ouvir a trilha original.
+1. Na pasta extraída, abra **web → dist** e dê dois cliques em **index.html**. Use o Chrome ou o Edge.
+2. Clique em **Novo jogo**, digite os nomes dos quatro jogadores e escolha **Abrir a mesa**. As regras estão em **Como jogar**.
 
-O jogo salva a partida, a caderneta e o ranking no perfil do navegador. No menu inicial, abra **Caderneta** para buscar um jogador pelo nome. Para retomar, abra o mesmo arquivo no mesmo navegador e clique em **Continuar jogo**.
+O jogo funciona offline. Mantenha a pasta `audio` ao lado de `index.html` para ouvir as músicas. Você pode trocar o estilo em **Configurações → Jukebox**.
+
+A partida, a caderneta e o ranking ficam salvos no perfil do navegador. Para retomar a partida, abra o mesmo `index.html` no mesmo navegador e escolha **Continuar jogo**. Para consultar as estatísticas de alguém, abra **Caderneta** e busque pelo nome.
 
 <details>
 <summary>Como rodar no terminal (C99)</summary>
 
-Na raiz do projeto, compile e execute com GCC.
+Abra o terminal na pasta extraída que contém `main.c` e compile com GCC.
 
 **Windows (PowerShell)**
 
